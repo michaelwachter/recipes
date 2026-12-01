@@ -136,3 +136,15 @@ def test_delete(a1_s1, a1_s2, obj_1):
     assert r.status_code == 204
     with scopes_disabled():
         assert ConnectorConfig.objects.count() == 0
+
+
+def test_bring_password_is_write_only(a1_s1):
+    """fork: the Bring! login is stored for the connector but the password never comes back from the API."""
+    r = a1_s1.post(reverse(LIST_URL), {
+        'name': 'Bring', 'type': 'Bring', 'email': 'bring@example.com', 'password': 'secret-pass', 'todo_entity': 'list-uuid',
+    }, content_type='application/json')
+    assert r.status_code == 201
+    body = json.loads(r.content)
+    assert body['email'] == 'bring@example.com'
+    assert body['todo_entity'] == 'list-uuid'
+    assert 'password' not in body
