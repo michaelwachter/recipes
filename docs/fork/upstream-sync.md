@@ -19,7 +19,7 @@ approve pull requests“ einschalten, sonst darf der Workflow keinen PR anlegen.
    Migrationen (z. B. `0244_…`), muss die erste Fork-Migration danach einsortiert werden:
    ihre `dependencies` auf die letzte Upstream-Migration zeigen lassen. Bereits eingespielte
    Datenbanken behalten ihren Stand, weil sich nur die Reihenfolge, nicht der Inhalt ändert.
-   Prüfen mit `python manage.py makemigrations --check --dry-run`.
+   Prüfen mit `python manage.py migrate --plan` (bricht bei zwei Migrations-Enden ab).
 4. **Übersetzungen** (`vue3/src/locales/*.json`): Upstream-Datei nehmen, dann die Fork-Schlüssel wieder ergänzen.
 5. Tests: `pytest -o addopts="" -n 8`, Frontend: `cd vue3 && yarn build`.
 

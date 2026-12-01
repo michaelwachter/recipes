@@ -132,7 +132,9 @@ jobs:
           set -euo pipefail
           pip install -q -r requirements.txt
           (cd vue3 && yarn install --frozen-lockfile && yarn build)
-          python manage.py makemigrations --check --dry-run --skip-checks
+          # migrate --plan fails on conflicting migration leaves (e.g. fork 0243b next to a new upstream 0244);
+          # makemigrations --check would also fail on model drift that upstream itself ships
+          DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres python manage.py migrate --plan > /dev/null
           pytest -o addopts="" -n auto -q
 
       - name: Pull Request anlegen
@@ -142,7 +144,7 @@ jobs:
           git push -u origin "${{ steps.versions.outputs.branch }}"
           gh pr create --base "$BASE_BRANCH" --head "${{ steps.versions.outputs.branch }}" \
             --title "Upstream $LATEST übernehmen" \
-            --body "$(printf 'Automatischer Abgleich mit Tandoor `%s`.\n\n- Merge ohne Konflikte\n- `makemigrations --check` ok (Migrationskette linear)\n- Backend-Tests und Frontend-Build grün\n\nVor dem Deploy auf den Server: Backup, dann `python manage.py migrate`.' "$LATEST")"
+            --body "$(printf 'Automatischer Abgleich mit Tandoor `%s`.\n\n- Merge ohne Konflikte\n- `migrate --plan` ok (Migrationskette ohne Konflikte)\n- Backend-Tests und Frontend-Build grün\n\nVor dem Deploy auf den Server: Backup, dann `python manage.py migrate`.' "$LATEST")"
 
       - name: Issue bei roten Prüfungen
         if: steps.merge.outputs.status == 'merged' && steps.verify.outcome == 'failure'
