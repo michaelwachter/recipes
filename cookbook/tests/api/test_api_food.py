@@ -834,3 +834,22 @@ def test_batch_update_shopping_lists(u1_s1, space_1, space_2):
 
     with scopes_disabled():
         assert food1.shopping_lists.count() == 0
+
+
+def test_batch_substitute_ignores_foreign_space(u1_s1, space_1, space_2):
+    """batch_update must not link a food of another space as substitute"""
+    with scopes_disabled():
+        own = FoodFactory(space=space_1)
+        own_sub = FoodFactory(space=space_1)
+        foreign = FoodFactory(space=space_2)
+
+    r = u1_s1.put(
+        reverse('api:food-batch-update'),
+        {'foods': [own.id], 'substitute_add': [own_sub.id, foreign.id]},
+        content_type='application/json',
+    )
+    assert r.status_code == 200
+
+    with scopes_disabled():
+        linked = set(own.substitute.values_list('id', flat=True))
+    assert linked == {own_sub.id}
