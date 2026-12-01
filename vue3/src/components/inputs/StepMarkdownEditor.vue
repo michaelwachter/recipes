@@ -76,6 +76,7 @@ const templates = computed(() => {
  * @param text
  */
 function insertTextAtPosition(text: string){
+    if (!markdownEditor.value) return
     let textarea = markdownEditor.value.getTextareaDom()
     let position = textarea.selectionStart
     if (step.value.instruction != undefined){
