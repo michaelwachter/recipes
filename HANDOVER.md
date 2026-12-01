@@ -14,10 +14,11 @@ Falls die Arbeit abbricht: hier steht, wo es weitergeht.
 - [x] Repo geklont, Test-Umgebung: Python 3.14 venv (`uv venv --python 3.14`), PostgreSQL 16 lokal,
       `apt install libldap2-dev libsasl2-dev libxmlsec1-dev libxml2-dev libxslt1-dev pkg-config` nötig für python-ldap/xmlsec
 - [x] Frontend: `cd vue3 && yarn install --frozen-lockfile && yarn build` läuft (≈4 s, Vite 8)
-- [ ] Backend-Testlauf (läuft gerade)
-- [ ] docs/fork/UEBERSICHT.md schreiben → PR
-- [ ] Tests (PR 2)
-- [ ] Updates (PR 3)
+- [x] Backend-Testlauf: 44 rot → analysiert, 8 echte Bugs gefixt, veraltete Tests angepasst, 1342 grün (Commit 008ee95)
+- [x] docs/fork/uebersicht.md geschrieben
+- [ ] PR #2 (Doku + Bugfixes) öffnen, MeHe Überblick zeigen
+- [ ] Tests: Vitest-Setup + erste Frontend-Tests, Fork-CI-Workflow
+- [ ] Updates: erst kleine (Python+npm), dann Django 6 / treebeard 7 einzeln; Vuetify 4 erst nach Modern-Design
 
 ## Erkenntnisse bisher
 - Upstream-CI (`.github/workflows/ci.yml`) läuft nur wenn `repository_owner == 'TandoorRecipes'` → im Fork läuft KEINE CI.
@@ -31,6 +32,19 @@ Python (Minor/Patch): lxml, Markdown, psycopg2-binary, python-dotenv, icalendar,
 django-scopes 2.2, boto3, python-ldap, django-auth-ldap 5.4, redis 8.2, litellm 1.111, regex, pytest 9.2, pytest-django 4.14, flake8, yapf.
 npm (Major): vuetify 3→4 (groß!), typescript 6→7, fontawesome 6→7, @types/node 24→26, jsdom 30→31, vue-simple-calendar 7.1→7.3 (gepinnt).
 npm (Minor/Patch): vue, vue-router 5.6, vue-i18n, vite 8.4, @vueuse/*, vue-tsc, @vitejs/plugin-vue.
+
+## Danach (Wunsch MeHe)
+App aufräumen, schlanker und „opinionated“ machen (zu viele Optionen). Erst eine Liste
+zum Entfernen/Verstecken vorlegen, NICHTS entfernen ohne Bestätigung.
+
+## Offener Punkt: Upgrade-Anleitung (Wunsch MeHe)
+Falls ein PR ans offizielle Tandoor geht: Upgrade-Anleitung ohne Datenverlust (Backup, Migrationen,
+Rollback). Migrationen deshalb sauber halten: nur additive Änderungen, keine Datenlöschung, Nummerierung
+beim Rebase auf Upstream prüfen.
+
+## Entscheidungen
+- Branch-Regel: nur `claude/project-thread-ej0pml` pushen → Doku+Bugfixes in einem PR; nach Merge Branch neu von develop starten für Tests/Updates.
+- Veraltete Tests an Upstream-Absicht angepasst (Sicherheits-Härtung Nov 2026), echte Bugs im Code gefixt; Details docs/fork/uebersicht.md §7.3.
 
 ## Nächste Schritte
 siehe „Stand“.
