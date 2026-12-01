@@ -49,3 +49,15 @@ beim Rebase auf Upstream prüfen.
 
 ## Nächste Schritte
 siehe „Stand“.
+
+## Stand 01:50 Uhr (nach Worker-Neustart)
+- Fork CI auf PR #2: grün (erster Lauf).
+- Lokal vorbereitet, NICHT gepusht (Branch-Regel), Patches in Projektdateien `tests-updates/`:
+  - `0001-…minor-patch-versions.patch`: alle kleinen Python/npm-Updates, Backend 1345 grün, Vitest grün, Build ok.
+    vite bleibt auf ~8.3: vite 8.4/rolldown 1.3 bläht main-Chunk von 0,95 auf 2,1 MB (über PWA-Precache-Limit).
+  - `0002-…Django-6.0-and-treebeard-7.patch`: Django 6.0.10 + treebeard 7.0.3, alle Tests grün, nur
+    RemovedInTreebeard8Warnings. Django 6.1 blockiert durch django-prometheus 2.5.0 (<6.1).
+- Upstream hat eine fehlende Migration (CookLog.servings, `makemigrations --check` schlägt an, auch auf Django 5.2).
+  Nicht im Fork anlegen (würde mit Upstream-0244 kollidieren), auf Upstream warten oder upstream melden.
+- `docs/fork/verschlanken.md`: Liste zum Verschlanken, wartet auf MeHes ✅/❌ pro Punkt.
+- Noch offen: Vuetify 4 (nach Modern-Design), TypeScript 7, Font Awesome 7, gunicorn 27, pytubefix 11, pytest-cov 7, stripe/frappe-client entfernen.

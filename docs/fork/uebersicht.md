@@ -313,7 +313,7 @@ leicht rückgängig zu machen), Entfernen erst später und nur nach Bestätigung
   Experten-Funktionen, könnten hinter einen „Erweitert“-Schalter.
 * KI-Provider-Verwaltung, Access-Token-Verwaltung, Datenbank-Seite mit ~40 Modell-Listen → unter „Erweitert“.
 
-Die genaue Liste erarbeiten wir als eigenen Schritt, mit Blick darauf, welche Funktionen ihr tatsächlich nutzt.
+Die ausgearbeitete Liste zum Abhaken steht in [`verschlanken.md`](verschlanken.md).
 
 ## 12. Upgrade-Anleitung (offener Punkt)
 
