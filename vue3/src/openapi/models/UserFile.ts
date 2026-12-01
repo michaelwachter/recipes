@@ -58,6 +58,12 @@ export interface UserFile {
      */
     readonly preview: string;
     /**
+     * direct media url if the file is a video, otherwise empty
+     * @type {string}
+     * @memberof UserFile
+     */
+    readonly video?: string;
+    /**
      * 
      * @type {number}
      * @memberof UserFile
@@ -105,6 +111,7 @@ export function UserFileFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'file': json['file'] == null ? undefined : json['file'],
         'fileDownload': json['file_download'],
         'preview': json['preview'],
+        'video': json['video'] == null ? undefined : json['video'],
         'fileSizeKb': json['file_size_kb'],
         'createdBy': UserFromJSON(json['created_by']),
         'createdAt': (new Date(json['created_at'])),
@@ -115,7 +122,7 @@ export function UserFileToJSON(json: any): UserFile {
     return UserFileToJSONTyped(json, false);
 }
 
-export function UserFileToJSONTyped(value?: Omit<UserFile, 'file_download'|'preview'|'file_size_kb'|'created_by'|'created_at'> | null, ignoreDiscriminator: boolean = false): any {
+export function UserFileToJSONTyped(value?: Omit<UserFile, 'file_download'|'preview'|'video'|'file_size_kb'|'created_by'|'created_at'> | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }

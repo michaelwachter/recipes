@@ -118,6 +118,13 @@
             </v-row>
         </template>
 
+        <v-card class="mt-1" v-if="recipeVideoUrl && !useUserPreferenceStore().isPrintMode">
+            <v-card-title><v-icon icon="fa-solid fa-circle-play" size="small" class="me-2"></v-icon>{{ $t('Video') }}</v-card-title>
+            <v-card-text class="pt-0">
+                <video-player :url="recipeVideoUrl" :title="recipe.name"></video-player>
+            </v-card-text>
+        </v-card>
+
         <template v-if="recipe.filePath && !useUserPreferenceStore().isPrintMode">
             <external-recipe-viewer class="mt-2" :recipe="recipe"></external-recipe-viewer>
 
@@ -198,6 +205,8 @@
 <script setup lang="ts">
 
 import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import VideoPlayer from "@/components/display/VideoPlayer.vue";
+import {parseVideoUrl} from "@/utils/video_utils";
 import {AiProvider, ApiApi, Recipe} from "@/openapi"
 import NumberScalerDialog from "@/components/inputs/NumberScalerDialog.vue"
 import StepsOverview from "@/components/display/StepsOverview.vue";
@@ -223,6 +232,19 @@ const {doAiImport, fileApiLoading} = useFileApi()
 
 const loading = ref(false)
 const recipe = defineModel<Recipe>({required: true})
+
+/**
+ * video shown on top of the recipe: the explicit video url or, if none is set, the source url if it points to a video (e.g. imported from YouTube)
+ */
+const recipeVideoUrl = computed(() => {
+    if (recipe.value.videoUrl && parseVideoUrl(recipe.value.videoUrl)) {
+        return recipe.value.videoUrl
+    }
+    if (parseVideoUrl(recipe.value.sourceUrl)) {
+        return recipe.value.sourceUrl!
+    }
+    return ''
+})
 const props = defineProps<{
     servings: {type: Number, required: false},
 }>()

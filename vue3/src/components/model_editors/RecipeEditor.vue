@@ -47,6 +47,9 @@
                         </v-row>
 
                         <v-model-select multiple chips v-model="editingObj.keywords" model="Keyword" create></v-model-select>
+                        <v-text-field :label="$t('Video')" v-model="editingObj.videoUrl" prepend-inner-icon="fa-solid fa-circle-play" placeholder="https://youtu.be/…"
+                                      type="url" clearable @click:clear="editingObj.videoUrl = null" class="mb-2"
+                                      :hint="(editingObj.videoUrl && !parseVideoUrl(editingObj.videoUrl)) ? $t('VideoUrlUnsupported') : $t('VideoUrlHelp')" persistent-hint></v-text-field>
                         <v-row dense>
                             <v-col cols="12" md="6">
                                 <v-number-input :label="$t('WaitingTime')" v-model="editingObj.waitingTime" :step="5"></v-number-input>
@@ -208,6 +211,7 @@ import AiActionButton from "@/components/buttons/AiActionButton.vue";
 import NumberScalerDialog from "@/components/inputs/NumberScalerDialog.vue";
 import {useI18n} from "vue-i18n";
 import VModelSelect from "@/components/inputs/VModelSelect.vue";
+import {parseVideoUrl} from "@/utils/video_utils";
 
 
 const props = defineProps({

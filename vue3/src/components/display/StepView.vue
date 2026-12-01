@@ -46,8 +46,14 @@
                     </v-card-text>
                 </v-card>
             </template>
+            <v-card-text v-if="stepVideos.length > 0" class="pt-0">
+                <video-player v-for="v in stepVideos" :key="v" :url="v"></video-player>
+            </v-card-text>
             <template v-if="step.file">
                 <v-img :src="step.file.preview" v-if="step.file.preview"></v-img>
+                <v-card-text v-else-if="fileVideoUrl" class="pt-0">
+                    <video-player :url="fileVideoUrl" is-file :title="step.file.name"></video-player>
+                </v-card-text>
                 <a :href="step.file.fileDownload" v-else>{{ $t('Download') }}</a>
             </template>
         </template>
@@ -63,6 +69,8 @@ import {Step} from "@/openapi";
 import Instructions from "@/components/display/Instructions.vue";
 import Timer from "@/components/display/Timer.vue";
 import {useUserPreferenceStore} from "@/stores/UserPreferenceStore.ts";
+import VideoPlayer from "@/components/display/VideoPlayer.vue";
+import {findVideoUrls, parseVideoUrl} from "@/utils/video_utils";
 
 const step = defineModel<Step>({required: true})
 
@@ -81,8 +89,33 @@ const props = defineProps({
 const timerRunning = ref(false)
 const stepChecked = ref(false)
 
+/**
+ * videos of this step: the explicit video url of the step followed by video links found in the instruction text
+ * (sub recipes dont have a correct schema, thus they use snake case variable naming)
+ */
+const stepVideos = computed(() => {
+    const urls: string[] = []
+    const seen = new Set<string>()
+    const explicitUrl = step.value.videoUrl ?? (step.value as any).video_url
+    const candidates = [parseVideoUrl(explicitUrl), ...findVideoUrls(step.value.instruction)]
+    candidates.forEach(v => {
+        if (v != null && !seen.has(v.embedUrl)) {
+            seen.add(v.embedUrl)
+            urls.push(v.url)
+        }
+    })
+    return urls
+})
+
+/**
+ * direct media url of the attached file if it is a video
+ */
+const fileVideoUrl = computed(() => {
+    return step.value.file?.video ?? ''
+})
+
 const hasDetails = computed(() => {
-    return step.value.ingredients.length > 0 || (step.value.instruction != undefined && step.value.instruction.length > 0) || step.value.stepRecipeData != undefined || step.value.file != undefined
+    return step.value.ingredients.length > 0 || (step.value.instruction != undefined && step.value.instruction.length > 0) || step.value.stepRecipeData != undefined || step.value.file != undefined || stepVideos.value.length > 0
 })
 
 </script>

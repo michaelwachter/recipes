@@ -90,6 +90,12 @@ export interface PatchedStep {
     file?: UserFileView | null;
     /**
      * 
+     * @type {string}
+     * @memberof PatchedStep
+     */
+    videoUrl?: string | null;
+    /**
+     * 
      * @type {number}
      * @memberof PatchedStep
      */
@@ -140,6 +146,7 @@ export function PatchedStepFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'order': json['order'] == null ? undefined : json['order'],
         'showAsHeader': json['show_as_header'] == null ? undefined : json['show_as_header'],
         'file': json['file'] == null ? undefined : UserFileViewFromJSON(json['file']),
+        'videoUrl': json['video_url'] == null ? undefined : json['video_url'],
         'stepRecipe': json['step_recipe'] == null ? undefined : json['step_recipe'],
         'stepRecipeData': json['step_recipe_data'] == null ? undefined : json['step_recipe_data'],
         'numrecipe': json['numrecipe'] == null ? undefined : json['numrecipe'],
@@ -166,6 +173,7 @@ export function PatchedStepToJSONTyped(value?: Omit<PatchedStep, 'instructions_m
         'order': value['order'],
         'show_as_header': value['showAsHeader'],
         'file': UserFileViewToJSON(value['file']),
+        'video_url': value['videoUrl'],
         'step_recipe': value['stepRecipe'],
         'show_ingredients_table': value['showIngredientsTable'],
     };
