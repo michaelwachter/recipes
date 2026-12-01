@@ -1,3 +1,3 @@
-TANDOOR_VERSION = ""
-TANDOOR_REF = ""
-VERSION_INFO = []
+TANDOOR_VERSION = "2.7.8-26-g74938a12"
+TANDOOR_REF = "74938a12286ae8b1a29b78a24d0a2d861a93ecbb"
+VERSION_INFO = [{'name': 'Tandoor ', 'version': 'commit 74938a12286ae8b1a29b78a24d0a2d861a93ecbb\nAuthor: Claude \nDate:   Tue Dec 1 06:50:24 2026 +0000\n\n    Upstream-Abgleich als täglicher Workflow und Doku\n    \n    Prüft neue Tandoor-Versionen, mergt sie in einen Branch, testet und legt einen\n    PR oder bei Problemen ein Issue an. Aufbau nach silasg/recipes.\n    \n    Co-Authored-By: Claude Opus 5.5 \n    Claude-Session: https://claude.ai/code/session_01VKmAzQNUEUsU8nqvMJj2cg\n', 'website': 'https://github.com/michaelwachter/recipes', 'commit_link': 'https://github.com/michaelwachter/recipes/commit/74938a12286ae8b1a29b78a24d0a2d861a93ecbb', 'ref': '74938a12286ae8b1a29b78a24d0a2d861a93ecbb', 'branch': 'feature/wartung', 'tag': '2.7.8-26-g74938a12'}]
