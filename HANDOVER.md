@@ -60,10 +60,14 @@ PR #2 (Doku, Bugfixes, Vitest, Fork-CI) am 1.12. 06:5x gemergt. Paket-Updates: h
   kleine Updates (vite bleibt ~8.3 wegen Bundle-Größe) und Django 6.0.10 + treebeard 7 (alle Tests grün;
   Django 6.1 blockiert durch django-prometheus). Vuetify 4 erst nach dem Modern-Design.
 
-### 3. Analyse anderer Tandoor-Forks – PR #3 (`claude/project-thread-qlp234`)
-https://github.com/michaelwachter/recipes/pull/3 · offen
-- `docs/fork/fork-analyse.md`: aktive Forks und Übernahme-Empfehlungen. Weiter in Arbeit: passende
-  Original-PRs und eine Feature-Vorschau.
+### 3. Analyse anderer Forks + Umsetzung der Feature-Vorschau – PR #3 und PRs #5, #6, #9–#15
+- PR #3 (`claude/project-thread-qlp234`): `docs/fork/fork-analyse.md` (Forks + Upstream-PRs) und
+  `docs/fork/feature-umsetzung.md` (welche PRs welches Feature bringen, Migrationsplan, Überschneidungen).
+- MeHe hat 24 von 27 Features gewählt (nicht 18, 20, 24). Umgesetzt in 9 PRs, alle von `develop`, alle Tests grün:
+  #5 Sicherheit, #6 Wartung/Upstream-Sync, #9 Kleine Verbesserungen, #10 Mobil, #11 Finden, #12 Planen,
+  #13 Rezepte, #14 Einkaufen, #15 Menüpunkte. Nichts davon ist auf dem Server.
+- Fork-Migrationen: `0243b` (#12), `0243c`/`0243d` (#14), neben `0243a` (#1). Nach dem Mergen eine
+  Merge-Migration anlegen (Details in `feature-umsetzung.md`).
 
 ### 4. Optionales Modern-Design
 - Ziel: modernes Theme, **optional pro Gerät** per Schalter in den Einstellungen, eigene Theme-Datei,
