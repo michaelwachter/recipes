@@ -3,9 +3,22 @@ from io import BytesIO
 from zipfile import ZipFile
 
 from django.utils.text import slugify
+from django.utils.translation import get_language
 
 from cookbook.helper.image_processing import get_filetype
 from cookbook.integration.integration import Integration
+
+
+# fork: headings in the language of the request, the project has no gettext translations for these yet
+HEADINGS = {
+    'en': {'ingredients': 'Ingredients', 'instructions': 'Instructions', 'step': 'Step', 'see_recipe': 'See recipe'},
+    'de': {'ingredients': 'Zutaten', 'instructions': 'Zubereitung', 'step': 'Schritt', 'see_recipe': 'Siehe Rezept'},
+}
+
+
+def heading(key):
+    language = (get_language() or 'en').split('-')[0]
+    return HEADINGS.get(language, HEADINGS['en'])[key]
 
 
 class Markdown(Integration):
@@ -77,23 +90,24 @@ class Markdown(Integration):
 
         ingredients = [self.format_ingredient(i) for s in steps for i in s.ingredients.all()]
         if ingredients:
-            lines.append('## Ingredients\n\n' + '\n'.join(ingredients).strip())
+            lines.append(f'## {heading("ingredients")}\n\n' + '\n'.join(ingredients).strip())
 
         instructions = []
         for number, step in enumerate(steps, start=1):
             parts = []
             if len(steps) > 1 or step.name:
-                parts.append(f'### {step.name or f"Step {number}"}')
+                step_title = step.name or f'{heading("step")} {number}'
+                parts.append(f'### {step_title}')
             if step.time:
                 parts.append(f'*{self.format_minutes(step.time)}*')
             if step.step_recipe:
-                parts.append(f'See recipe: {step.step_recipe.name}')
+                parts.append(f'{heading("see_recipe")}: {step.step_recipe.name}')
             if step.instruction and step.instruction.strip():
                 parts.append(step.instruction.strip())
             if parts:
                 instructions.append('\n\n'.join(parts))
         if instructions:
-            lines.append('## Instructions\n\n' + '\n\n'.join(instructions))
+            lines.append(f'## {heading("instructions")}\n\n' + '\n\n'.join(instructions))
 
         return '\n\n'.join(lines) + '\n'
 

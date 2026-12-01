@@ -106,3 +106,13 @@ def test_export_zip_contains_markdown_and_image(markdown_exporter):
         assert '](images/' not in export_zip.read(f'gochujang-tofu-{duplicate.pk}.md').decode()
     el.refresh_from_db()
     assert el.exported_recipes == 2
+
+
+def test_headings_follow_the_request_language(markdown_exporter):
+    from django.utils import translation
+    recipe = create_recipe(markdown_exporter)
+    with translation.override('de'):
+        markdown = markdown_exporter.get_markdown(recipe)
+    assert '## Zutaten' in markdown
+    assert '## Zubereitung' in markdown
+    assert '## Ingredients' not in markdown
