@@ -2,14 +2,23 @@
     <template v-if="!props.loading">
 
         <router-link :to="dest" :target="linkTarget">
-            <recipe-image :style="{height: props.height}" :recipe="props.recipe" rounded="lg" class="mr-3 ml-3">
+            <div class="position-relative">
+                <recipe-image :style="{height: props.height}" :recipe="props.recipe" rounded="lg" class="mr-3 ml-3">
 
-            </recipe-image>
+                </recipe-image>
+                <!-- fork: total time at a glance on the picture (idea from smilerz/recipes) -->
+                <span class="recipe-card-time" v-if="totalTime > 0">
+                    <v-icon icon="far fa-clock" size="x-small" class="me-1"></v-icon>{{ displayDuration(totalTime) }}
+                </span>
+            </div>
         </router-link>
         <div class="ml-3">
             <div class="d-flex ">
                 <div class="flex-grow-1 cursor-pointer" @click="openRecipe()">
                     <p class="font-weight-bold mt-2">{{ props.recipe.name }}</p>
+                    <!-- fork: the user's own rating on the card (idea from DSchreyer/recipes) -->
+                    <v-rating v-if="props.recipe.rating" :model-value="Number(props.recipe.rating)" readonly half-increments density="compact"
+                              size="x-small" color="amber" active-color="amber" class="recipe-card-rating"></v-rating>
                 </div>
                 <div class="mt-1">
                     <!--                    <v-btn icon="fas fa-ellipsis-v" size="small" variant="plain"></v-btn>-->
@@ -26,10 +35,6 @@
                     <v-chip class="mb-1 me-1" size="x-small" label variant="outlined" color="info"
                             v-if="props.recipe.internal == false">
                         {{ $t('External') }}
-                    </v-chip>
-                    <v-chip class="mb-1 me-1" size="x-small" prepend-icon="far fa-clock" label variant="outlined"
-                            v-if="props.recipe.workingTime != undefined && props.recipe.workingTime > 0">
-                        {{ recipe.workingTime! + recipe.waitingTime! }}
                     </v-chip>
                 </template>
             </keywords-component>
@@ -105,6 +110,9 @@ import RecipeContextMenu from "@/components/inputs/RecipeContextMenu.vue";
 import RecipeImage from "@/components/display/RecipeImage.vue";
 import {useRouter} from "vue-router";
 import PrivateRecipeBadge from "@/components/display/PrivateRecipeBadge.vue";
+import {useDurationDisplay} from "@/composables/useDurationDisplay.ts";
+
+const displayDuration = useDurationDisplay()
 
 const props = defineProps({
     recipe: {type: {} as PropType<Recipe | RecipeOverview>, required: true,},
@@ -128,6 +136,11 @@ const dest = computed(() => {
 })
 
 /**
+ * working + waiting time in minutes, 0 if unknown
+ */
+const totalTime = computed(() => (props.recipe.workingTime ?? 0) + (props.recipe.waitingTime ?? 0))
+
+/**
  * open the recipe either in the same tab or in a new tab depending on the link target prop
  */
 function openRecipe() {
@@ -142,6 +155,24 @@ function openRecipe() {
 </script>
 
 <style scoped>
+
+.recipe-card-time {
+    position: absolute;
+    top: 8px;
+    left: 20px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #fff;
+    background: rgba(0, 0, 0, .6);
+    pointer-events: none;
+}
+
+.recipe-card-rating {
+    margin-top: -6px;
+    margin-left: -4px;
+}
 
 .text-rows-1 {
     overflow: hidden;

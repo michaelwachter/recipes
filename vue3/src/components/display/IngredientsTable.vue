@@ -56,16 +56,8 @@
                             <span v-else>{{ ingredientToFoodString(i, ingredientFactor) }}</span>
 
                         </template>
-                    </td>
-                    <td v-if="useUserPreferenceStore().isPrintMode">
-                        <span class="text-disabled font-italic"> {{ i.note }}</span>
-                    </td>
-                    <td style="width: 1%; text-wrap: nowrap" v-if="!useUserPreferenceStore().isPrintMode">
-                        <v-icon class="far fa-comment float-right"
-                                v-if="i.note != '' && i.note != undefined"
-                                @click.stop="openNoteIdx = openNoteIdx === idx ? null : idx">
-                            <v-tooltip :model-value="openNoteIdx === idx" activator="parent" location="start">{{ i.note }}</v-tooltip>
-                        </v-icon>
+                        <!-- fork: notes are shown below the food instead of behind a tooltip icon (idea from upstream PR #4704) -->
+                        <div v-if="i.note" class="text-medium-emphasis font-italic text-body-2 ingredient-note">{{ i.note }}</div>
                     </td>
                     <td v-if="showActions">
                         <v-btn density="compact" variant="plain" @click.stop="" icon>
@@ -131,7 +123,6 @@ const props = defineProps({
 
 const ingredients = defineModel<Ingredient[]>({required: true})
 
-const openNoteIdx = ref<number | null>(null)
 
 const tableHeaders = computed(() => {
     let headers = [

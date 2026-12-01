@@ -396,3 +396,14 @@ def test_update_servings_minimum(servings, status, u1_s1, recipe_1_s1):
 def test_batch_update_servings_minimum(u1_s1, recipe_1_s1):
     r = u1_s1.put(reverse('api:recipe-batch-update'), {'recipes': [recipe_1_s1.id], 'servings': 0}, content_type='application/json')
     assert r.status_code == 400
+
+def test_list_contains_own_rating(u1_s1, u2_s1, recipe_1_s1, space_1):
+    """recipe cards show the rating, so the list returns it without sorting by rating"""
+    from cookbook.models import CookLog
+    with scopes_disabled():
+        CookLog.objects.create(recipe=recipe_1_s1, created_by=auth.get_user(u1_s1), rating=4, space=space_1)
+        CookLog.objects.create(recipe=recipe_1_s1, created_by=auth.get_user(u2_s1), rating=1, space=space_1)
+
+    results = json.loads(u1_s1.get(reverse(LIST_URL)).content)['results']
+    rated = [r for r in results if r['id'] == recipe_1_s1.id][0]
+    assert float(rated['rating']) == 4
