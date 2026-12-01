@@ -236,8 +236,8 @@ class RecipeSearch:
         orderby = self._build_sort_order()
 
         # Sort-only annotations (idempotent — filter methods below won't duplicate)
-        if _sort_includes(orderby, 'rating'):
-            qs = qs.with_rating(user)
+        # fork: always annotate the user's rating, recipe cards show it (idea from DSchreyer/recipes)
+        qs = qs.with_rating(user)
         if _sort_includes(orderby, 'lastcooked'):
             qs = qs.with_last_cooked(user, space)
         if _sort_includes(orderby, 'lastviewed'):

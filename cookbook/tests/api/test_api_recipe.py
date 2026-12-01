@@ -374,3 +374,15 @@ def test_share_link_logged_in_other_space(u1_s2, recipe_1_s1):
     assert u1_s2.get(reverse(DETAIL_URL, args=[recipe_1_s1.pk]) + f'?share={share.uuid}').status_code == 200
     # without the share link the recipe stays invisible
     assert u1_s2.get(reverse(DETAIL_URL, args=[recipe_1_s1.pk])).status_code == 404
+
+
+def test_list_contains_own_rating(u1_s1, u2_s1, recipe_1_s1, space_1):
+    """recipe cards show the rating, so the list returns it without sorting by rating"""
+    from cookbook.models import CookLog
+    with scopes_disabled():
+        CookLog.objects.create(recipe=recipe_1_s1, created_by=auth.get_user(u1_s1), rating=4, space=space_1)
+        CookLog.objects.create(recipe=recipe_1_s1, created_by=auth.get_user(u2_s1), rating=1, space=space_1)
+
+    results = json.loads(u1_s1.get(reverse(LIST_URL)).content)['results']
+    rated = [r for r in results if r['id'] == recipe_1_s1.id][0]
+    assert float(rated['rating']) == 4
