@@ -47,8 +47,8 @@ https://github.com/michaelwachter/recipes/pull/1 · offen, wartet auf Review/Mer
 - Ausführliche Übergabe: Projektdatei `video-support/HANDOVER.md` (Patch + Screenshots daneben).
 - Offen: Merge, dann Deploy nur nach OK; optional Video-URL beim YouTube-Import automatisch setzen.
 
-### 2. Überblick, Tests, Paket-Updates – PR #2 (`claude/project-thread-ej0pml`)
-https://github.com/michaelwachter/recipes/pull/2 · offen
+### 2. Überblick, Tests, Paket-Updates – PR #2 gemergt, PR #4 offen (`claude/project-thread-ej0pml`)
+PR #2 (Doku, Bugfixes, Vitest, Fork-CI) am 1.12. 06:5x gemergt. Paket-Updates: https://github.com/michaelwachter/recipes/pull/4 (offen; kleine Updates + Django 6.0.10 + treebeard 7). Nicht auf dem Server.
 - `docs/fork/uebersicht.md`: Architektur, Datenmodell, API, Frontend, Build/Deploy, Tests, CI,
   veraltete Pakete, empfohlene Reihenfolge, erste Kandidaten zum Verschlanken.
 - Testsuite grün: 44 rote Upstream-Tests analysiert, **8 echte Bugs gefixt** (u. a. „Rezept auf Einkaufsliste“
