@@ -1914,9 +1914,13 @@ class RecipeViewSet(LoggingMixin, viewsets.ModelViewSet, DeleteRelationMixing):
             raise PermissionDenied(detail='Not available in demo', code=None)
         obj = self.get_object()
 
-        ingredients = Ingredient.objects.filter(id__in=request.data.get('ingredients', None)).filter(
-            Q(step__recipe__private=False) | (
-                        Q(step__recipe__private=True) & (Q(step__recipe__created_by=self.request.user) | Q(step__recipe__shared=self.request.user)))).values_list('id', flat=True)
+        # only allow ingredients of recipes the user can access; no ingredient list means "all ingredients of the recipe"
+        ingredients = None
+        if ingredient_ids := request.data.get('ingredients', None):
+            ingredients = list(Ingredient.objects.filter(id__in=ingredient_ids).filter(
+                Q(step__recipe__private=False) | (
+                    Q(step__recipe__private=True) & (Q(step__recipe__created_by=self.request.user) | Q(step__recipe__shared=self.request.user)))
+            ).values_list('id', flat=True).distinct())
 
         servings = request.data.get('servings', None)
         list_recipe = request.data.get('list_recipe', None)
@@ -2270,7 +2274,7 @@ class ShoppingListRecipeViewSet(LoggingMixin, viewsets.ModelViewSet):
 
         if serializer.is_valid():
             entries_data = serializer.validated_data['entries']
-            shopping_lists_ids = serializer.validated_data.get('shopping_lists_ids')
+            shopping_lists_ids = serializer.validated_data.get('shopping_lists_ids') or []
 
             requested_unit_ids = {e['unit_id'] for e in entries_data if e.get('unit_id')}
             requested_food_ids = {e['food_id'] for e in entries_data if e.get('food_id')}

@@ -75,20 +75,6 @@ def invite_link(invite_space):
 # ---------------------- ADAPTER is_open_for_signup TESTS -----------------------
 
 
-@override_settings(SOCIAL_PROVIDERS=['allauth.socialaccount.providers.openid_connect'])
-def test_adapter_social_signup_allowed_with_providers(adapter):
-    """Social signup form should be open when providers are configured."""
-    request = _make_request('socialaccount_signup')
-    assert adapter.is_open_for_signup(request) is True
-
-
-@override_settings(SOCIAL_PROVIDERS=[])
-def test_adapter_social_signup_blocked_without_providers(adapter):
-    """Social signup form should be blocked when no providers configured."""
-    request = _make_request('socialaccount_signup')
-    assert adapter.is_open_for_signup(request) is False
-
-
 @override_settings(ENABLE_SIGNUP=True)
 def test_adapter_local_signup_allowed_when_enabled(adapter):
     """Local signup should be allowed when ENABLE_SIGNUP is True."""
@@ -134,21 +120,16 @@ def test_adapter_local_signup_blocked_with_invalid_token(adapter):
     assert adapter.is_open_for_signup(request) is False
 
 
+# The account adapter only governs local signups: social signups are handled by TandoorSocialAccountAdapter.
+# When ENABLE_SIGNUP is False, every local signup without a valid invite is closed, independent of the view.
 @override_settings(ENABLE_SIGNUP=False)
-def test_adapter_oauth_callback_allowed(adapter):
-    """OAuth callbacks (non-signup views) should not be blocked by ENABLE_SIGNUP."""
-    request = _make_request('openid_connect_callback')
-    assert adapter.is_open_for_signup(request) is True
+@pytest.mark.parametrize('view_name', ['account_signup', 'openid_connect_callback', 'some_other_view'])
+def test_adapter_signup_blocked_when_disabled_for_any_view(adapter, view_name):
+    request = _make_request(view_name)
+    assert adapter.is_open_for_signup(request) is False
 
 
-@override_settings(ENABLE_SIGNUP=False)
-def test_adapter_unknown_view_allowed(adapter):
-    """Unknown view names should defer to default (allow), not block."""
-    request = _make_request('some_other_view')
-    assert adapter.is_open_for_signup(request) is True
-
-
-@override_settings(ENABLE_SIGNUP=False)
+@override_settings(ENABLE_SIGNUP=True)
 def test_adapter_no_resolver_match(adapter):
     """Request with no resolver_match (e.g. 404) should not crash."""
     request = RequestFactory().get('/fake/')
@@ -164,7 +145,7 @@ def test_invite_link_unauthenticated_redirects_to_signup(client, invite_link):
     """Unauthenticated user with invite should be redirected to signup."""
     response = client.get(f'/invite/{invite_link.uuid}')
     assert response.status_code == 302
-    assert '/accounts/signup/' in response.url
+    assert '/account/signup/' in response.url
 
 
 

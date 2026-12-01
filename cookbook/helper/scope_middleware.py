@@ -21,10 +21,9 @@ class ScopeMiddleware:
     def __call__(self, request):
         prefix = settings.SCRIPT_NAME or ''
 
-        # need to disable scopes for writing requests into userpref and enable for loading ?
-        if request.path.startswith(prefix + '/api/user-preference/'):
-            with scopes_disabled():
-                return self.get_response(request)
+        # need to disable scopes for writing requests into userpref (the space is still resolved and annotated below
+        # because nested serializers need request.space to validate related objects)
+        unscoped_path = request.path.startswith(prefix + '/api/user-preference/')
 
         # Disable scopes for recipe detail requests with share link
         # This allows users from different spaces to access shared recipes
@@ -89,11 +88,14 @@ class ScopeMiddleware:
                     # if user is authenticated, has no space but a signup token (InviteLink) is present, redirect to invite link logic
                     return HttpResponseRedirect(reverse('view_invite', args=[request.session.pop('signup_token', '')]))
                 else:
+                    if unscoped_path:
+                        with scopes_disabled():
+                            return self.get_response(request)
                     return self.get_response(request)
 
             request.space = user_space.space
             request.user_space = user_space
-            with scope(space=request.space):
+            with (scopes_disabled() if unscoped_path else scope(space=request.space)):
                 return self.get_response(request)
         else:
             # allow frontend to be served for shared recipe links
@@ -131,7 +133,7 @@ class ScopeMiddleware:
                                 if user_space:
                                     request.space = user_space.space
                                     request.user_space = user_space
-                                    with scope(space=request.space):
+                                    with (scopes_disabled() if unscoped_path else scope(space=request.space)):
                                         return self.get_response(request)
                     except Exception:
                         pass
