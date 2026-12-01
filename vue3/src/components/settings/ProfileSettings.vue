@@ -19,6 +19,15 @@
 
         <v-checkbox v-model="useUserPreferenceStore().deviceSettings.start_showMealPlan" :label="$t('ShowMealPlanOnStartPage')"></v-checkbox>
 
+        <!-- fork: hide menu entries that are not used on this device -->
+        <p class="text-subtitle-1 mt-2">{{ $t('MenuEntries') }}</p>
+        <p class="text-disabled text-body-2">{{ $t('MenuEntriesHelp') }}</p>
+        <v-checkbox v-for="entry in useNavigation().getHideableNavigation()" :key="entry.key" density="compact" hide-details
+                    :prepend-icon="entry.icon" :label="entry.title"
+                    :model-value="!(useUserPreferenceStore().deviceSettings.nav_hiddenItems ?? []).includes(entry.key)"
+                    @update:model-value="(visible: boolean | null) => setNavigationItemVisible(entry.key, !!visible)"></v-checkbox>
+        <div class="mb-4"></div>
+
         <v-btn @click="useUserPreferenceStore().resetDeviceSettings()" color="warning">{{ $t('Reset') }}</v-btn>  <br/>
         <v-btn @click="useUserPreferenceStore().deviceSettings.general_closedHelpAlerts = []" color="warning" class="mt-1">{{ $t('ResetHelp') }}</v-btn> <br/>
         <v-btn color="info" class="mt-1">
@@ -31,6 +40,7 @@
 
 
 <script setup lang="ts">
+import {useNavigation} from "@/composables/useNavigation";
 
 import {onMounted, ref} from "vue";
 import {ApiApi, User} from "@/openapi";
@@ -60,6 +70,20 @@ function save() {
     }).catch(err => {
         useMessageStore().addError(ErrorMessageType.UPDATE_ERROR, err)
     })
+}
+
+
+/**
+ * fork: show or hide one menu entry on this device
+ */
+function setNavigationItemVisible(key: string, visible: boolean) {
+    const hidden = new Set(useUserPreferenceStore().deviceSettings.nav_hiddenItems ?? [])
+    if (visible) {
+        hidden.delete(key)
+    } else {
+        hidden.add(key)
+    }
+    useUserPreferenceStore().deviceSettings.nav_hiddenItems = [...hidden]
 }
 
 </script>

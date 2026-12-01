@@ -428,6 +428,8 @@
   "Meal_Type_Required": "Mahlzeitentyp ist erforderlich",
   "Meal_Types": "Mahlzeiten",
   "Meat (Beef/Pork)": "Fleisch (Rind/Schwein)",
+  "MenuEntries": "Menüpunkte",
+  "MenuEntriesHelp": "Häkchen weg bei allem, was du auf diesem Gerät nicht brauchst. Die Seiten bleiben über ihre Adresse erreichbar.",
   "Merge": "Zusammenführen",
   "MergeAutomateHelp": "Erstelle eine Automatisierung, die auch zukünftig erstellte Objekte mit diesem Namen durch das gewählte Objekt ersetzt.",
   "MergeInsteadOfDelete": "Anstatt zu löschen kann diese {type} auch mit einer existierenden {type} zusammengeführt werden.",

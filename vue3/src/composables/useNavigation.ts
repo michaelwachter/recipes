@@ -4,6 +4,19 @@ import {useUserPreferenceStore} from "@/stores/UserPreferenceStore.ts";
 import {useDjangoUrls} from "@/composables/useDjangoUrls.ts";
 import {TANDOOR_PLUGINS} from "@/types/Plugins.ts";
 import {plugin} from "@/plugins/open_data_plugin/plugin.ts";
+import {isVisibleNavigationKey} from "@/utils/navigation_visibility";
+
+/**
+ * fork: whether a menu entry is shown on this device
+ * @param key route name of the entry, entries without one are always shown
+ */
+export function isNavigationItemVisible(key: string | undefined) {
+    return isVisibleNavigationKey(key, useUserPreferenceStore().deviceSettings.nav_hiddenItems)
+}
+
+function navigationKey(entry: any): string | undefined {
+    return entry?.to?.name
+}
 
 /**
  * manages configuration and loading of navigation entries for tandoor main app and plugins
@@ -33,6 +46,22 @@ export function useNavigation() {
             })
         })
 
+        return navigation.filter(entry => isNavigationItemVisible(navigationKey(entry)))
+    }
+
+    /**
+     * fork: entries the user can hide, for the settings page
+     */
+    function getHideableNavigation() {
+        let navigation = [
+            {key: 'SearchPage', icon: '$search', title: t('Search')},
+            {key: 'MealPlanPage', icon: '$mealplan', title: t('Meal_Plan')},
+            {key: 'ShoppingListPage', icon: '$shopping', title: t('Shopping')},
+            {key: 'RecipeImportPage', icon: 'fas fa-globe', title: t('Import')},
+            {key: 'PantryPage', icon: '$pantry', title: t('Pantry')},
+            {key: 'BooksPage', icon: '$books', title: t('Books')},
+            {key: 'DatabasePage', icon: 'fa-solid fa-folder-tree', title: t('Database')},
+        ]
         return navigation
     }
 
@@ -56,7 +85,7 @@ export function useNavigation() {
             })
         })
 
-        return navigation
+        return navigation.filter(entry => isNavigationItemVisible(navigationKey(entry)))
     }
 
     function getUserNavigation() {
@@ -99,5 +128,5 @@ export function useNavigation() {
         return navigation
     }
 
-    return {getNavigationDrawer, getBottomNavigation, getUserNavigation}
+    return {getNavigationDrawer, getBottomNavigation, getUserNavigation, getHideableNavigation}
 }

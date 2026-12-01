@@ -28,4 +28,7 @@ export type DeviceSettings = {
 
     general_tableItemsPerPage: number
     general_closedHelpAlerts: String[]
+
+    /** fork: route names of menu entries the user hid on this device */
+    nav_hiddenItems: string[]
 }

@@ -254,6 +254,8 @@ export const useUserPreferenceStore = defineStore('user_preference_store', () =>
 
             general_tableItemsPerPage: 10,
             general_closedHelpAlerts: [],
+
+            nav_hiddenItems: [],
         }
     }
 
