@@ -55,10 +55,10 @@ https://github.com/michaelwachter/recipes/pull/2 · offen
   per API immer 500, Share-Link für eingeloggte Nutzer 500), veraltete Tests angepasst → 1345 Tests grün.
 - Vitest-Setup im Frontend (24 Tests, `cd vue3 && yarn test`), `.github/workflows/fork-ci.yml` (erste CI im Fork).
 - Branch-Übergabe: `docs/fork/handover-tests-updates.md` auf diesem Branch.
-- Nächste Schritte: kleine Paket-Updates (Python+npm) sind lokal vorbereitet und getestet (Backend grün,
-  Frontend-Build nach `yarn upgrade` noch zu prüfen) → nach Merge von PR #2 eigener PR.
-  Große Updates einzeln: Django 5.2→6.1, django-treebeard 4→7, **Vuetify 3→4 erst nach dem Modern-Design**.
-  Wartet auf MeHes OK zur Reihenfolge (Abschnitt 10 der Übersicht).
+- Fork CI grün. Vorschlag zum Verschlanken: `docs/fork/verschlanken.md` (wartet auf MeHes ✅/❌).
+- Lokal getestet, als Patches in den Projektdateien `tests-updates/` (nach Merge von PR #2 als eigene PRs):
+  kleine Updates (vite bleibt ~8.3 wegen Bundle-Größe) und Django 6.0.10 + treebeard 7 (alle Tests grün;
+  Django 6.1 blockiert durch django-prometheus). Vuetify 4 erst nach dem Modern-Design.
 
 ### 3. Analyse anderer Tandoor-Forks – PR #3 (`claude/project-thread-qlp234`)
 https://github.com/michaelwachter/recipes/pull/3 · offen
