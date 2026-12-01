@@ -437,6 +437,8 @@
   "Meal_Type_Required": "Meal type is required",
   "Meal_Types": "Meal types",
   "Meat (Beef/Pork)": "Meat (Beef/Pork)",
+  "MenuEntries": "Menu entries",
+  "MenuEntriesHelp": "Untick what you do not use on this device. The pages stay reachable by their address.",
   "Merge": "Merge",
   "MergeAutomateHelp": "Create an automation that replaces future objects of this type with the selected object.",
   "MergeInsteadOfDelete": "Instead of deleting this {type}, you can merge it into another existing {type}.",

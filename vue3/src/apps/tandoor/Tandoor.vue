@@ -94,11 +94,11 @@
                 <v-icon icon="fa-fw fas fa-book "/>
             </v-btn>
 
-            <v-btn value="favorites" to="/mealplan">
+            <v-btn value="favorites" to="/mealplan" v-if="isNavigationItemVisible('MealPlanPage')">
                 <v-icon icon="fa-fw fas fa-calendar-alt"></v-icon>
             </v-btn>
 
-            <v-btn value="nearby" to="/shopping">
+            <v-btn value="nearby" to="/shopping" v-if="isNavigationItemVisible('ShoppingListPage')">
                 <v-icon icon="fa-fw fas fa-shopping-cart"></v-icon>
             </v-btn>
 
@@ -134,7 +134,7 @@ import {nextTick, onMounted} from "vue";
 import {isSpaceAboveLimit} from "@/utils/logic_utils";
 import {useTitle} from "@vueuse/core";
 import HelpDialog from "@/components/dialogs/HelpDialog.vue";
-import {useNavigation} from "@/composables/useNavigation.ts";
+import {isNavigationItemVisible, useNavigation} from "@/composables/useNavigation.ts";
 import {useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
 import MenuUserInfo from "@/components/display/MenuUserInfo.vue";
