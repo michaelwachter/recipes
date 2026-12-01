@@ -54,7 +54,7 @@ https://github.com/michaelwachter/recipes/pull/2 · offen
 - Testsuite grün: 44 rote Upstream-Tests analysiert, **8 echte Bugs gefixt** (u. a. „Rezept auf Einkaufsliste“
   per API immer 500, Share-Link für eingeloggte Nutzer 500), veraltete Tests angepasst → 1345 Tests grün.
 - Vitest-Setup im Frontend (24 Tests, `cd vue3 && yarn test`), `.github/workflows/fork-ci.yml` (erste CI im Fork).
-- Branch-HANDOVER: `HANDOVER.md` auf diesem Branch.
+- Branch-Übergabe: `docs/fork/handover-tests-updates.md` auf diesem Branch.
 - Nächste Schritte: kleine Paket-Updates (Python+npm) sind lokal vorbereitet und getestet (Backend grün,
   Frontend-Build nach `yarn upgrade` noch zu prüfen) → nach Merge von PR #2 eigener PR.
   Große Updates einzeln: Django 5.2→6.1, django-treebeard 4→7, **Vuetify 3→4 erst nach dem Modern-Design**.
