@@ -45,6 +45,7 @@ import RecipeCard from "@/components/display/RecipeCard.vue";
 import {useDisplay} from "vuetify";
 import {ApiApi, ApiRecipeListRequest, Keyword, Recipe, RecipeOverview, User} from "@/openapi";
 import {homePageCols} from "@/utils/breakpoint_utils";
+import {useUserPreferenceStore} from "@/stores/UserPreferenceStore";
 import {useI18n} from "vue-i18n";
 import {DateTime} from "luxon";
 import {tr} from "vuetify/locale";
@@ -119,7 +120,7 @@ const icon = computed(() => {
  * number of columns to show depending on display size
  */
 const numberOfCols = computed(() => {
-    return homePageCols(name.value)
+    return homePageCols(name.value, useUserPreferenceStore().deviceSettings.general_modernDesign)
 })
 
 onMounted(() => {

@@ -14,6 +14,8 @@ import {setupI18n} from "@/i18n";
 import MealPlanPage from "@/pages/MealPlanPage.vue";
 import {TANDOOR_PLUGINS, TandoorPlugin} from "@/types/Plugins.ts";
 import {setupChunkReloadRecovery} from "@/utils/chunk_reload_utils";
+import {setupModernPageTransitions} from "@/utils/modern_design";
+import '@/assets/modern_design.css'
 
 let routes = [
     {path: '/', component: () => import("@/pages/StartPage.vue"), name: 'StartPage'},
@@ -90,6 +92,9 @@ const router = createRouter({
 
 // reload the target page when a lazy loaded route chunk is missing (e.g. after a new deployment)
 setupChunkReloadRecovery(router)
+
+// smooth page transitions, only active if the optional modern design is enabled
+setupModernPageTransitions(router)
 
 let i18n = setupI18n()
 

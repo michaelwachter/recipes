@@ -65,11 +65,15 @@ https://github.com/michaelwachter/recipes/pull/3 · offen
 - `docs/fork/fork-analyse.md`: aktive Forks und Übernahme-Empfehlungen. Weiter in Arbeit: passende
   Original-PRs und eine Feature-Vorschau.
 
-### 4. Optionales Modern-Design
-- Ziel: modernes Theme, **optional pro Gerät** per Schalter in den Einstellungen, eigene Theme-Datei,
-  Fokus mobiler Browser. Standard-Design bleibt unverändert.
-- Stand: noch **kein Branch im Fork gepusht**; der Strang wartet auf eine Entscheidung von MeHe.
-- Berührt v. a. `vue3/src/vuetify.ts`, `vue3/src/apps/tandoor/Tandoor.vue`, Einstellungen.
+### 4. Optionales Modern-Design – Branch `feature/modern-design`
+- Feature 1 aus der Feature-Auswahl. Modernes Theme als **eigene Datei** (`vue3/src/assets/modern_design.css`
+  + `vue3/src/utils/modern_design.ts`), **pro Gerät** per Schalter in Einstellungen → Kosmetisch.
+  Standard-Design bleibt unverändert, keine DB-/API-Änderung.
+- Fokus mobiler Browser (iOS Safari, Android Chrome): Input-Zoom, Safe Areas, iOS-26-Toolbarfarbe, theme-color,
+  Touch-Ziele, reduzierte Bewegung. Details, Recherche und Screenshots: `docs/fork/modern-design.md`.
+- Andere Features (2, 3, 4 …) baut ein eigener Strang; sie müssen in beiden Designs funktionieren.
+  Modern-spezifisches Styling gehört unter `.tandoor-modern` in die Theme-Datei.
+- Lokal getestet: `yarn build` ok, Screenshots hell/dunkel/mobil/desktop. Noch nicht auf echten Geräten geprüft.
 
 ## Empfohlene Reihenfolge
 

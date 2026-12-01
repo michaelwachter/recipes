@@ -2,14 +2,14 @@
     <template v-if="!props.loading">
 
         <router-link :to="dest" :target="linkTarget">
-            <recipe-image :style="{height: props.height}" :recipe="props.recipe" rounded="lg" class="mr-3 ml-3">
+            <recipe-image :style="{height: props.height}" :recipe="props.recipe" rounded="lg" class="mr-3 ml-3 recipe-card-image">
 
             </recipe-image>
         </router-link>
         <div class="ml-3">
             <div class="d-flex ">
                 <div class="flex-grow-1 cursor-pointer" @click="openRecipe()">
-                    <p class="font-weight-bold mt-2">{{ props.recipe.name }}</p>
+                    <p class="font-weight-bold mt-2 recipe-card-title">{{ props.recipe.name }}</p>
                 </div>
                 <div class="mt-1">
                     <!--                    <v-btn icon="fas fa-ellipsis-v" size="small" variant="plain"></v-btn>-->

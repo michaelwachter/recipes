@@ -28,4 +28,5 @@ export type DeviceSettings = {
 
     general_tableItemsPerPage: number
     general_closedHelpAlerts: String[]
+    general_modernDesign: boolean
 }

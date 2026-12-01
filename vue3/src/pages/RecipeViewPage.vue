@@ -1,5 +1,5 @@
 <template>
-    <v-container :class="{'ps-0 pe-0 pt-0': mobile}">
+    <v-container class="recipe-view-page" :class="{'ps-0 pe-0 pt-0': mobile}">
         <v-defaults-provider :defaults="(useUserPreferenceStore().isPrintMode ? {VCard: {variant: 'flat'}} : {})">
 
 
