@@ -34,6 +34,12 @@
             </v-card-text>
         </v-card>
         <template v-if="totalRecipes > 0">
+            <!-- fork: quick questions that open the search with fitting filters (idea from DSchreyer/recipes) -->
+            <div class="text-subtitle-1 mt-2 mb-1">{{ $t('WhatToCook') }}</div>
+            <div class="start-quick-questions mb-2">
+                <v-chip v-for="q in quickQuestions" :key="q.label" :prepend-icon="q.icon" variant="tonal" color="primary"
+                        :to="{name: 'SearchPage', query: q.query}">{{ q.label }}</v-chip>
+            </div>
             <horizontal-recipe-scroller :skeletons="4" mode="recent" v-if="totalRecipes > 10"></horizontal-recipe-scroller>
             <horizontal-recipe-scroller :skeletons="4" mode="new" v-if="totalRecipes > 10"></horizontal-recipe-scroller>
             <horizontal-recipe-scroller :skeletons="4" mode="keyword" v-if="totalRecipes > 10"></horizontal-recipe-scroller>
@@ -56,7 +62,8 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, ref} from "vue"
+import {computed, onMounted, ref} from "vue"
+import {useI18n} from "vue-i18n"
 import {ApiApi} from "@/openapi"
 import HorizontalRecipeScroller from "@/components/display/HorizontalRecipeWindow.vue"
 import HorizontalMealPlanWindow from "@/components/display/HorizontalMealPlanWindow.vue"
@@ -64,7 +71,17 @@ import SearchPage from "@/pages/SearchPage.vue";
 import {useUserPreferenceStore} from "@/stores/UserPreferenceStore";
 import {useRouter} from "vue-router";
 
+const {t} = useI18n()
+
 const totalRecipes = ref(-1)
+
+const quickQuestions = computed(() => [
+    {label: t('UpToMinutes', {minutes: 20}), icon: 'far fa-clock', query: {workingTimeLte: '20'}},
+    {label: t('UpToMinutes', {minutes: 30}), icon: 'far fa-clock', query: {workingTimeLte: '30'}},
+    {label: t('QuickAndGood'), icon: 'fa-solid fa-star', query: {workingTimeLte: '30', ratingGte: '4'}},
+    {label: t('NotCookedInAWhile'), icon: 'fa-solid fa-clock-rotate-left', query: {sortOrder: 'lastcooked'}},
+    {label: t('SurpriseMe'), icon: 'fa-solid fa-dice', query: {sortOrder: 'random'}},
+])
 
 onMounted(() => {
     const api = new ApiApi()
@@ -75,4 +92,20 @@ onMounted(() => {
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+.start-quick-questions {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block: 4px;
+    scrollbar-width: none;
+}
+
+.start-quick-questions::-webkit-scrollbar {
+    display: none;
+}
+
+.start-quick-questions > * {
+    flex: 0 0 auto;
+}
+</style>

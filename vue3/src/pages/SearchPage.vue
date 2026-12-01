@@ -19,6 +19,12 @@
             </v-col>
         </v-row>
         <v-row dense>
+            <v-col cols="12" md="6" offset-md="3">
+                <search-quick-chips v-model:working-time-lte="filters['workingTimeLte'].modelValue" v-model:rating-gte="filters['ratingGte'].modelValue"
+                                    v-model:keywords="filters['keywords'].modelValue" @change="searchRecipes({page: 1})"></search-quick-chips>
+            </v-col>
+        </v-row>
+        <v-row dense>
             <v-col>
                 <v-expansion-panels v-model="panel">
                     <v-expansion-panel value="search">
@@ -133,13 +139,16 @@
                 </v-col>
 
             </v-row>
+            <div ref="gridEnd" class="text-center pa-4">
+                <v-progress-circular v-if="loading && hasMoreResults" indeterminate color="primary"></v-progress-circular>
+            </div>
 
         </template>
         <v-row>
             <v-col cols="12" md="6" offset-md="3" class="text-center">
                 <v-pagination v-model="page" :length="Math.ceil(tableItemCount/pageSize)"
                               @update:modelValue="searchRecipes({page: page})" class="ms-2 me-2" size="small"
-                              v-if="filters['sortOrder'].modelValue != 'random'"
+                              v-if="filters['sortOrder'].modelValue != 'random' && !isGridView"
                 ></v-pagination>
                 <v-btn size="x-large" rounded="xl" prepend-icon="fa-solid fa-dice" variant="tonal" v-if="filters['sortOrder'].modelValue == 'random'"
                        @click="searchRecipes({page: 1})">
@@ -184,6 +193,7 @@ import RecipeCard from "@/components/display/RecipeCard.vue";
 import {useDisplay} from "vuetify";
 import {useUserPreferenceStore} from "@/stores/UserPreferenceStore";
 import {useRouteQuery} from "@vueuse/router";
+import {useIntersectionObserver} from "@vueuse/core";
 import {boolOrUndefinedTransformer, numberOrUndefinedTransformer, routeQueryDateTransformer, stringToBool, toNumberArray} from "@/utils/utils";
 import {useDebouncedSearch} from "@/composables/useDebouncedSearch";
 import RandomIcon from "@/components/display/RandomIcon.vue";
@@ -193,6 +203,7 @@ import BatchDeleteDialog from "@/components/dialogs/BatchDeleteDialog.vue";
 import {EditorSupportedTypes} from "@/types/Models.ts";
 import BatchEditRecipeDialog from "@/components/dialogs/BatchEditRecipeDialog.vue";
 import VModelSelect from "@/components/inputs/VModelSelect.vue";
+import SearchQuickChips from "@/components/display/SearchQuickChips.vue";
 
 const {t} = useI18n()
 const router = useRouter()
@@ -276,11 +287,11 @@ onMounted(() => {
  * perform the recipe search with the given options
  * @param options
  */
-function searchRecipes(options: VDataTableUpdateOptions) {
+function searchRecipes(options: VDataTableUpdateOptions, append: boolean = false) {
     let api = new ApiApi()
     loading.value = true
     hasFiltersApplied.value = false
-    selectedItems.value = []
+    if (!append) selectedItems.value = []
 
     page.value = options.page
     let searchParameters = {
@@ -299,7 +310,7 @@ function searchRecipes(options: VDataTableUpdateOptions) {
     })
 
     api.apiRecipeList(searchParameters, {signal: signal.value}).then((r) => {
-        recipes.value = r.results
+        recipes.value = append ? [...recipes.value, ...r.results] : r.results
         tableItemCount.value = r.count
     }).catch(err => {
         if (err.name !== 'AbortError' && err.cause.name !== 'AbortError') {
@@ -307,9 +318,22 @@ function searchRecipes(options: VDataTableUpdateOptions) {
         }
     }).finally(() => {
         loading.value = false
-        window.scrollTo({top: 0, behavior: 'smooth'})
+        if (!append) window.scrollTo({top: 0, behavior: 'smooth'})
     })
 }
+
+/**
+ * fork: the card grid loads the next page when its end scrolls into view instead of paging (idea from DSchreyer/recipes)
+ */
+const gridEnd = ref<HTMLElement | null>(null)
+const isGridView = computed(() => useUserPreferenceStore().deviceSettings.search_viewMode == 'grid')
+const hasMoreResults = computed(() => recipes.value.length < tableItemCount.value && filters.value['sortOrder'].modelValue != 'random')
+
+useIntersectionObserver(gridEnd, ([entry]) => {
+    if (entry?.isIntersecting && isGridView.value && hasMoreResults.value && !loading.value) {
+        searchRecipes({page: page.value + 1}, true)
+    }
+}, {rootMargin: '400px'})
 
 /**
  * reset all search parameters and perform emtpy search
@@ -802,6 +826,16 @@ const filters = ref({
         default: undefined,
         is: markRaw(RatingField),
         modelValue: useRouteQuery('ratingLte', undefined, {transform: numberOrUndefinedTransformer}),
+    },
+    workingTimeLte: {
+        id: 'workingTimeLte',
+        label: `${t('WorkingTime')} (<=)`,
+        hint: '',
+        enabled: false,
+        clearable: true,
+        default: undefined,
+        is: markRaw(VNumberInput),
+        modelValue: useRouteQuery('workingTimeLte', undefined, {transform: numberOrUndefinedTransformer}),
     },
     timescooked: {
         id: 'timescooked',
