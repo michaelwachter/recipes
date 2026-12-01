@@ -385,3 +385,14 @@ def test_share_link_logged_in_other_space(u1_s2, recipe_1_s1):
     assert u1_s2.get(reverse(DETAIL_URL, args=[recipe_1_s1.pk]) + f'?share={share.uuid}').status_code == 200
     # without the share link the recipe stays invisible
     assert u1_s2.get(reverse(DETAIL_URL, args=[recipe_1_s1.pk])).status_code == 404
+
+
+@pytest.mark.parametrize("servings,status", [(0, 400), (-2, 400), (1, 200), (4, 200)])
+def test_update_servings_minimum(servings, status, u1_s1, recipe_1_s1):
+    r = u1_s1.patch(reverse(DETAIL_URL, args={recipe_1_s1.id}), {'servings': servings}, content_type='application/json')
+    assert r.status_code == status
+
+
+def test_batch_update_servings_minimum(u1_s1, recipe_1_s1):
+    r = u1_s1.put(reverse('api:recipe-batch-update'), {'recipes': [recipe_1_s1.id], 'servings': 0}, content_type='application/json')
+    assert r.status_code == 400

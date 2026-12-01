@@ -1434,6 +1434,12 @@ class RecipeSerializer(RecipeBaseSerializer):
         fph = FoodPropertyHelper(obj.space)  # initialize with object space since recipes might be viewed anonymously
         return fph.calculate_recipe_properties(obj)
 
+    def validate_servings(self, servings):
+        # a recipe with fewer than one serving can not be scaled (idea from smilerz/recipes 4cc93c9e)
+        if servings is not None and servings < 1:
+            raise serializers.ValidationError(_('Servings must be at least 1.'))
+        return servings
+
     def validate_steps(self, steps):
         """
         extra validator for ingredients to not only check for space (which is done by generic writable nested serializer)
@@ -1500,7 +1506,7 @@ class RecipeBatchUpdateSerializer(serializers.Serializer):
 
     working_time = serializers.IntegerField(required=False, allow_null=True)
     waiting_time = serializers.IntegerField(required=False, allow_null=True)
-    servings = serializers.IntegerField(required=False, allow_null=True)
+    servings = serializers.IntegerField(required=False, allow_null=True, min_value=1)
     servings_text = serializers.CharField(required=False, allow_null=True, allow_blank=True)
 
     private = serializers.BooleanField(required=False, allow_null=True)
