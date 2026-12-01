@@ -16,7 +16,7 @@ um Aussehen und Funktionen im Fork zu ändern. Es ist die Grundlage für die nä
  nginx (Port 80)  ── /static, /media direkt ausliefern
         │
         ▼
- gunicorn (Port 8080) → Django 5.2  (Python 3.14 im Docker-Image)
+ gunicorn (Unix-Socket) → Django 5.2  (Python 3.14 im Docker-Image)
         │   ├─ cookbook/        die eigentliche App (Modelle, API, Logik)
         │   ├─ recipes/         Projekt-Settings, URLs, Middleware
         │   └─ cookbook/static/vue3/   fertig gebautes Vue-Frontend (aus vue3/)
