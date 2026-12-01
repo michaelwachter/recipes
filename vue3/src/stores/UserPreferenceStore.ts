@@ -239,6 +239,7 @@ export const useUserPreferenceStore = defineStore('user_preference_store', () =>
             shopping_input_autocomplete: true,
             shopping_show_debug: false,
 
+            mealplan_view: 'auto',
             mealplan_displayPeriod: 'week',
             mealplan_displayPeriodCount: 3,
             mealplan_startingDayOfWeek: 1,
