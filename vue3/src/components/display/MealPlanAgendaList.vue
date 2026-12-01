@@ -52,7 +52,7 @@
         </section>
 
         <v-btn block variant="tonal" size="large" class="text-none my-2" :loading="loadingMore" data-test="agenda-load-more" @click="loadMore">
-            {{ $t('load_more') }}
+            {{ $t('Load_More') }}
         </v-btn>
         </div>
     </div>
@@ -89,11 +89,11 @@ const days = computed(() => buildAgendaDays(store.planList, windowStart.value.to
 const anchorIsToday = computed(() => anchorKey.value === DateTime.now().toISODate())
 
 function dayLabel(date: Date): string {
-    return DateTime.fromJSDate(date).toFormat('cccc M/d')
+    return DateTime.fromJSDate(date).toLocaleString({weekday: 'long', day: 'numeric', month: 'numeric'})
 }
 
 function shortDate(date: Date): string {
-    return DateTime.fromJSDate(date).toFormat('ccc M/d')
+    return DateTime.fromJSDate(date).toLocaleString({weekday: 'short', day: 'numeric', month: 'numeric'})
 }
 
 function scrollToAnchor() {
