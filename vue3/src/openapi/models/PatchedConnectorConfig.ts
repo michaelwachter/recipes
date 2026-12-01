@@ -71,6 +71,16 @@ export interface PatchedConnectorConfig {
      */
     todoEntity?: string | null;
     /**
+     * fork: Bring! login
+     * @type {string}
+     */
+    email?: string | null;
+    /**
+     * fork: Bring! password, write only
+     * @type {string}
+     */
+    password?: string | null;
+    /**
      * Is Connector Enabled
      * @type {boolean}
      * @memberof PatchedConnectorConfig
@@ -133,6 +143,7 @@ export function PatchedConnectorConfigFromJSONTyped(json: any, ignoreDiscriminat
         'url': json['url'] == null ? undefined : ConnectorConfigUrlFromJSON(json['url']),
         'token': json['token'] == null ? undefined : json['token'],
         'todoEntity': json['todo_entity'] == null ? undefined : json['todo_entity'],
+        'email': json['email'] == null ? undefined : json['email'],
         'enabled': json['enabled'] == null ? undefined : json['enabled'],
         'onShoppingListEntryCreatedEnabled': json['on_shopping_list_entry_created_enabled'] == null ? undefined : json['on_shopping_list_entry_created_enabled'],
         'onShoppingListEntryUpdatedEnabled': json['on_shopping_list_entry_updated_enabled'] == null ? undefined : json['on_shopping_list_entry_updated_enabled'],
@@ -159,6 +170,8 @@ export function PatchedConnectorConfigToJSONTyped(value?: Omit<PatchedConnectorC
         'url': ConnectorConfigUrlToJSON(value['url']),
         'token': value['token'],
         'todo_entity': value['todoEntity'],
+        'email': value['email'],
+        'password': value['password'],
         'enabled': value['enabled'],
         'on_shopping_list_entry_created_enabled': value['onShoppingListEntryCreatedEnabled'],
         'on_shopping_list_entry_updated_enabled': value['onShoppingListEntryUpdatedEnabled'],

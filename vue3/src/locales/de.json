@@ -670,6 +670,7 @@
   "ShoppingList": "Einkaufsliste",
   "ShoppingListEntry": "Einkaufslisten Eintrag",
   "ShoppingListEntryHelp": "Einträge auf der Einkaufsliste können manuell oder automatisch durch Rezepte und Essenspläne erstellt werden.",
+  "ShoppingListFood_Note_Placeholder": "Notiz, z. B. bio, mariniert …",
   "ShoppingListHelp": "Erlaubt es Einträge auf verschiedene Listen zu setzten. Beispielsweise für verschiedene Supermärkte, Angebote oder Ereignisse. ",
   "ShoppingListRecipe": "Einkaufslisten Rezepte",
   "Shopping_Categories": "Einkaufskategorien",

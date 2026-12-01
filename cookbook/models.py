@@ -452,7 +452,8 @@ class AiLog(models.Model, PermissionModelMixin):
 
 class ConnectorConfig(models.Model, PermissionModelMixin):
     HOMEASSISTANT = 'HomeAssistant'
-    CONNECTER_TYPE = ((HOMEASSISTANT, 'HomeAssistant'),)
+    BRING = 'Bring'
+    CONNECTER_TYPE = ((HOMEASSISTANT, 'HomeAssistant'), (BRING, 'Bring'),)
 
     name = models.CharField(max_length=128, validators=[MinLengthValidator(1)])
     type = models.CharField(
@@ -467,7 +468,11 @@ class ConnectorConfig(models.Model, PermissionModelMixin):
 
     url = models.URLField(blank=True, null=True)
     token = models.CharField(max_length=512, blank=True, null=True)
+    # Home Assistant: todo entity, Bring: list uuid (upstream PR #4559 renames it to list_id, kept here so the API stays as it is)
     todo_entity = models.CharField(max_length=128, blank=True, null=True)
+
+    email = models.CharField(max_length=256, blank=True, null=True)
+    password = models.CharField(max_length=512, blank=True, null=True)
 
     created_by = models.ForeignKey(User, on_delete=models.PROTECT)
 
@@ -1341,6 +1346,7 @@ class ShoppingListEntry(ExportModelOperationsMixin('shopping_list_entry'), model
     unit = models.ForeignKey(Unit, on_delete=models.SET_NULL, null=True, blank=True)
     ingredient = models.ForeignKey(Ingredient, on_delete=models.CASCADE, null=True, blank=True)
     amount = models.DecimalField(default=0, decimal_places=16, max_digits=32)
+    note = models.TextField(blank=True)
     order = models.IntegerField(default=0)
     checked = models.BooleanField(default=False)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE)

@@ -840,13 +840,15 @@ class ConnectorConfigSerializer(SpacedModelSerializer):
         fields = (
             'id', 'name', 'type', 'url', 'token', 'todo_entity', 'enabled',
             'on_shopping_list_entry_created_enabled', 'on_shopping_list_entry_updated_enabled',
-            'on_shopping_list_entry_deleted_enabled', 'supports_description_field', 'created_by'
+            'on_shopping_list_entry_deleted_enabled', 'supports_description_field', 'created_by',
+            'email', 'password',
         )
 
         read_only_fields = ('created_by',)
 
         extra_kwargs = {
             'token': {'write_only': True},
+            'password': {'write_only': True},
         }
 
 
@@ -2003,7 +2005,7 @@ class ShoppingListEntrySerializer(WritableNestedModelSerializer):
     class Meta:
         model = ShoppingListEntry
         fields = (
-            'id', 'list_recipe', 'shopping_lists', 'food', 'unit', 'amount', 'order', 'checked', 'ingredient',
+            'id', 'list_recipe', 'shopping_lists', 'food', 'unit', 'amount', 'note', 'order', 'checked', 'ingredient',
             'list_recipe_data', 'created_by', 'created_at', 'updated_at', 'completed_at', 'delay_until', 'mealplan_id'
         )
         read_only_fields = ('id', 'created_by', 'created_at')
