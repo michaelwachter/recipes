@@ -90,6 +90,12 @@ export interface Step {
     file?: UserFileView | null;
     /**
      * 
+     * @type {string}
+     * @memberof Step
+     */
+    videoUrl?: string | null;
+    /**
+     * 
      * @type {number}
      * @memberof Step
      */
@@ -144,6 +150,7 @@ export function StepFromJSONTyped(json: any, ignoreDiscriminator: boolean): Step
         'order': json['order'] == null ? undefined : json['order'],
         'showAsHeader': json['show_as_header'] == null ? undefined : json['show_as_header'],
         'file': json['file'] == null ? undefined : UserFileViewFromJSON(json['file']),
+        'videoUrl': json['video_url'] == null ? undefined : json['video_url'],
         'stepRecipe': json['step_recipe'] == null ? undefined : json['step_recipe'],
         'stepRecipeData': json['step_recipe_data'],
         'numrecipe': json['numrecipe'],
@@ -170,6 +177,7 @@ export function StepToJSONTyped(value?: Omit<Step, 'instructions_markdown'|'step
         'order': value['order'],
         'show_as_header': value['showAsHeader'],
         'file': UserFileViewToJSON(value['file']),
+        'video_url': value['videoUrl'],
         'step_recipe': value['stepRecipe'],
         'show_ingredients_table': value['showIngredientsTable'],
     };

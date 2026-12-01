@@ -60,9 +60,16 @@ def get_filetype(name):
         return '.jpeg'
 
 
+VIDEO_FILE_TYPES = ['.mp4', '.mov', '.webm', '.m4v']
+
+
+def is_video_file(filename):
+    return bool(filename) and any(filename.lower().endswith(t) for t in VIDEO_FILE_TYPES)
+
+
 def is_file_type_allowed(filename, image_only=False):
     is_file_allowed = False
-    allowed_file_types = ['.pdf', '.docx', '.xlsx', '.css', '.mp4', '.mov']
+    allowed_file_types = ['.pdf', '.docx', '.xlsx', '.css'] + VIDEO_FILE_TYPES
     allowed_image_types = ['.png', '.jpg', '.jpeg', '.gif', '.webp']
     check_list = allowed_image_types
     if not image_only:

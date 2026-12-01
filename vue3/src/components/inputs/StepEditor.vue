@@ -17,6 +17,7 @@
                         </v-list-item>
                         <v-list-item prepend-icon="fas fa-plus-circle" @click="showTime = true" v-if="!showTime && step.time == 0">{{ $t('Time') }}</v-list-item>
                         <v-list-item prepend-icon="fas fa-plus-circle" @click="showFile = true" v-if="!showFile &&  step.file == null">{{ $t('File') }}</v-list-item>
+                        <v-list-item prepend-icon="fas fa-plus-circle" @click="showVideo = true" v-if="!showVideo && !step.videoUrl">{{ $t('Video') }}</v-list-item>
                         <v-list-item prepend-icon="fas fa-plus-circle" @click="showRecipe = true" v-if="!showRecipe && step.stepRecipe == null">{{ $t('Recipe') }}</v-list-item>
 
                         <v-list-item>
@@ -52,6 +53,11 @@
                 </v-col>
                 <v-col cols="12" md="6" v-if="showFile || step.file != null">
                     <v-model-select model="UserFile" v-model="step.file"></v-model-select>
+                </v-col>
+                <v-col cols="12" md="6" v-if="showVideo || step.videoUrl">
+                    <v-text-field :label="$t('Video')" v-model="step.videoUrl" prepend-inner-icon="fa-solid fa-circle-play" placeholder="https://youtu.be/…"
+                                  type="url" clearable @click:clear="step.videoUrl = null"
+                                  :hint="(step.videoUrl && !parseVideoUrl(step.videoUrl)) ? $t('VideoUrlUnsupported') : $t('VideoUrlHelp')" persistent-hint></v-text-field>
                 </v-col>
             </v-row>
 
@@ -245,6 +251,7 @@ import {useUserPreferenceStore} from "@/stores/UserPreferenceStore";
 import {ErrorMessageType, useMessageStore} from "@/stores/MessageStore";
 import StepIngredientSorterDialog from "@/components/dialogs/StepIngredientSorterDialog.vue";
 import VModelSelect from "@/components/inputs/VModelSelect.vue";
+import {parseVideoUrl} from "@/utils/video_utils";
 
 const emit = defineEmits(['delete', 'move'])
 
@@ -260,6 +267,7 @@ const showName = ref(false)
 const showTime = ref(false)
 const showRecipe = ref(false)
 const showFile = ref(false)
+const showVideo = ref(false)
 const ingredientParserLoading = ref(false)
 
 const dialogMarkdownEditor = ref(false)

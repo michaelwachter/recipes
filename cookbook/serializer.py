@@ -5,6 +5,7 @@ from decimal import Decimal
 from gettext import gettext as _
 from html import escape
 from smtplib import SMTPException
+from urllib.parse import urlparse
 from drf_spectacular.utils import extend_schema_field
 
 from django.forms.models import model_to_dict
@@ -28,7 +29,7 @@ from rest_framework.status import HTTP_403_FORBIDDEN
 from cookbook.helper.CustomStorageClass import CachedS3Boto3Storage
 from cookbook.helper.HelperFunctions import str2bool
 from cookbook.helper.ai_helper import get_monthly_token_usage
-from cookbook.helper.image_processing import is_file_type_allowed
+from cookbook.helper.image_processing import is_file_type_allowed, is_video_file
 from cookbook.helper.permission_helper import above_space_limit, create_space_for_user, get_household_user_ids, CustomRecipePermission, has_meal_plan_permission, \
     has_recipe_permission, has_group_permission
 from cookbook.helper.property_helper import FoodPropertyHelper
@@ -379,10 +380,18 @@ class UserFileSerializer(serializers.ModelSerializer):
     file = serializers.FileField(write_only=True, required=False)
     file_download = serializers.SerializerMethodField('get_download_link')
     preview = serializers.SerializerMethodField('get_preview_link')
+    video = serializers.SerializerMethodField('get_video_link')
 
     @extend_schema_field(serializers.CharField(read_only=True))
     def get_download_link(self, obj):
         return self.context['request'].build_absolute_uri(reverse('api_download_file', args={obj.pk}))
+
+    @extend_schema_field(serializers.CharField(read_only=True))
+    def get_video_link(self, obj):
+        # direct media link so videos can be played inline (the download endpoint wraps files in a zip)
+        if obj.file and is_video_file(obj.file.name):
+            return self.context['request'].build_absolute_uri(obj.file.url)
+        return ""
 
     @extend_schema_field(serializers.CharField(read_only=True))
     def get_preview_link(self, obj):
@@ -431,8 +440,8 @@ class UserFileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = UserFile
-        fields = ('id', 'name', 'file', 'file_download', 'preview', 'file_size_kb', 'created_by', 'created_at')
-        read_only_fields = ('id', 'file_download', 'preview', 'file_size_kb', 'created_by', 'created_at')
+        fields = ('id', 'name', 'file', 'file_download', 'preview', 'video', 'file_size_kb', 'created_by', 'created_at')
+        read_only_fields = ('id', 'file_download', 'preview', 'video', 'file_size_kb', 'created_by', 'created_at')
         extra_kwargs = {"file": {"required": False, }}
 
 
@@ -440,10 +449,18 @@ class UserFileViewSerializer(serializers.ModelSerializer):
     created_by = UserSerializer(read_only=True)
     file_download = serializers.SerializerMethodField('get_download_link')
     preview = serializers.SerializerMethodField('get_preview_link')
+    video = serializers.SerializerMethodField('get_video_link')
 
     @extend_schema_field(str)
     def get_download_link(self, obj):
         return self.context['request'].build_absolute_uri(reverse('api_download_file', args={obj.pk}))
+
+    @extend_schema_field(str)
+    def get_video_link(self, obj):
+        # direct media link so videos can be played inline (the download endpoint wraps files in a zip)
+        if obj.file and is_video_file(obj.file.name):
+            return self.context['request'].build_absolute_uri(obj.file.url)
+        return ""
 
     @extend_schema_field(str)
     def get_preview_link(self, obj):
@@ -462,8 +479,8 @@ class UserFileViewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = UserFile
-        fields = ('id', 'name', 'file_download', 'preview', 'file_size_kb', 'created_by', 'created_at')
-        read_only_fields = ('id', 'file', 'file_download', 'file_size_kb', 'preview', 'created_by', 'created_at')
+        fields = ('id', 'name', 'file_download', 'preview', 'video', 'file_size_kb', 'created_by', 'created_at')
+        read_only_fields = ('id', 'file', 'file_download', 'file_size_kb', 'preview', 'video', 'created_by', 'created_at')
 
 
 class AiProviderSerializer(serializers.ModelSerializer):
@@ -1249,6 +1266,21 @@ class IngredientSerializer(IngredientSimpleSerializer):
         read_only_fields = ['conversions', ]
 
 
+def validate_video_url_value(value):
+    """
+    video urls are rendered as players/links in the frontend, only allow plain http(s) urls
+    """
+    if value is None:
+        return value
+    value = value.strip()
+    if value == '':
+        return None
+    parsed = urlparse(value)
+    if parsed.scheme not in ('http', 'https') or not parsed.netloc:
+        raise ValidationError(_('Please enter a valid http(s) url.'))
+    return value
+
+
 class StepSerializer(WritableNestedModelSerializer, ExtendedRecipeMixin):
     ingredients = IngredientSerializer(many=True)
     instructions_markdown = serializers.SerializerMethodField('get_instructions_markdown')
@@ -1259,6 +1291,9 @@ class StepSerializer(WritableNestedModelSerializer, ExtendedRecipeMixin):
     def create(self, validated_data):
         validated_data['space'] = self.context['request'].space
         return super().create(validated_data)
+
+    def validate_video_url(self, value):
+        return validate_video_url_value(value)
 
     def validate_ingredients(self, ingredients):
         """
@@ -1302,7 +1337,7 @@ class StepSerializer(WritableNestedModelSerializer, ExtendedRecipeMixin):
     class Meta:
         model = Step
         fields = (
-            'id', 'name', 'instruction', 'ingredients', 'instructions_markdown', 'time', 'order', 'show_as_header', 'file', 'step_recipe',
+            'id', 'name', 'instruction', 'ingredients', 'instructions_markdown', 'time', 'order', 'show_as_header', 'file', 'video_url', 'step_recipe',
             'step_recipe_data', 'numrecipe', 'show_ingredients_table'
         )
 
@@ -1440,6 +1475,9 @@ class RecipeSerializer(RecipeBaseSerializer):
             raise serializers.ValidationError(_('Servings must be at least 1.'))
         return servings
 
+    def validate_video_url(self, value):
+        return validate_video_url_value(value)
+
     def validate_steps(self, steps):
         """
         extra validator for ingredients to not only check for space (which is done by generic writable nested serializer)
@@ -1471,7 +1509,7 @@ class RecipeSerializer(RecipeBaseSerializer):
     class Meta:
         model = Recipe
         fields = (
-            'id', 'name', 'description', 'image', 'keywords', 'steps', 'working_time', 'waiting_time', 'created_by', 'created_at', 'updated_at', 'source_url',
+            'id', 'name', 'description', 'image', 'keywords', 'steps', 'working_time', 'waiting_time', 'created_by', 'created_at', 'updated_at', 'source_url', 'video_url',
             'internal', 'show_ingredient_overview', 'nutrition', 'properties', 'food_properties', 'servings', 'file_path', 'servings_text', 'diameter', 'diameter_text', 'rating',
             'last_cooked', 'private', 'shared'
         )
@@ -2363,7 +2401,7 @@ class StepExportSerializer(WritableNestedModelSerializer):
 
     class Meta:
         model = Step
-        fields = ('name', 'instruction', 'ingredients', 'time', 'order', 'show_as_header', 'show_ingredients_table')
+        fields = ('name', 'instruction', 'ingredients', 'time', 'order', 'show_as_header', 'show_ingredients_table', 'video_url')
 
 
 class RecipeExportSerializer(WritableNestedModelSerializer):
@@ -2375,7 +2413,7 @@ class RecipeExportSerializer(WritableNestedModelSerializer):
         model = Recipe
         fields = (
             'name', 'description', 'keywords', 'steps', 'working_time',
-            'waiting_time', 'internal', 'nutrition', 'servings', 'servings_text', 'source_url',
+            'waiting_time', 'internal', 'nutrition', 'servings', 'servings_text', 'source_url', 'video_url',
         )
 
     def create(self, validated_data):

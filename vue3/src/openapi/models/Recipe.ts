@@ -129,6 +129,12 @@ export interface Recipe {
     sourceUrl?: string | null;
     /**
      * 
+     * @type {string}
+     * @memberof Recipe
+     */
+    videoUrl?: string | null;
+    /**
+     * 
      * @type {boolean}
      * @memberof Recipe
      */
@@ -252,6 +258,7 @@ export function RecipeFromJSONTyped(json: any, ignoreDiscriminator: boolean): Re
         'createdAt': (new Date(json['created_at'])),
         'updatedAt': (new Date(json['updated_at'])),
         'sourceUrl': json['source_url'] == null ? undefined : json['source_url'],
+        'videoUrl': json['video_url'] == null ? undefined : json['video_url'],
         'internal': json['internal'] == null ? undefined : json['internal'],
         'showIngredientOverview': json['show_ingredient_overview'] == null ? undefined : json['show_ingredient_overview'],
         'nutrition': json['nutrition'] == null ? undefined : NutritionInformationFromJSON(json['nutrition']),
@@ -288,6 +295,7 @@ export function RecipeToJSONTyped(value?: Omit<Recipe, 'image'|'created_by'|'cre
         'working_time': value['workingTime'],
         'waiting_time': value['waitingTime'],
         'source_url': value['sourceUrl'],
+        'video_url': value['videoUrl'],
         'internal': value['internal'],
         'show_ingredient_overview': value['showIngredientOverview'],
         'nutrition': NutritionInformationToJSON(value['nutrition']),

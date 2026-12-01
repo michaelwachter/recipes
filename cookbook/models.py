@@ -968,6 +968,7 @@ class Step(ExportModelOperationsMixin('step'), models.Model, PermissionModelMixi
     time = models.IntegerField(default=0, blank=True)
     order = models.IntegerField(default=0)
     file = models.ForeignKey('UserFile', on_delete=models.PROTECT, null=True, blank=True)
+    video_url = models.CharField(max_length=1024, default=None, blank=True, null=True)
     show_as_header = models.BooleanField(default=True)
     show_ingredients_table = models.BooleanField(default=True)
     search_vector = SearchVectorField(null=True)
@@ -1111,6 +1112,7 @@ class Recipe(ExportModelOperationsMixin('recipe'), models.Model, PermissionModel
     shared = models.ManyToManyField(User, blank=True, related_name='recipe_shared_with')
 
     source_url = models.CharField(max_length=1024, default=None, blank=True, null=True)
+    video_url = models.CharField(max_length=1024, default=None, blank=True, null=True)
     created_by = models.ForeignKey(User, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

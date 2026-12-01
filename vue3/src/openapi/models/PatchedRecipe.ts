@@ -129,6 +129,12 @@ export interface PatchedRecipe {
     sourceUrl?: string | null;
     /**
      * 
+     * @type {string}
+     * @memberof PatchedRecipe
+     */
+    videoUrl?: string | null;
+    /**
+     * 
      * @type {boolean}
      * @memberof PatchedRecipe
      */
@@ -242,6 +248,7 @@ export function PatchedRecipeFromJSONTyped(json: any, ignoreDiscriminator: boole
         'createdAt': json['created_at'] == null ? undefined : (new Date(json['created_at'])),
         'updatedAt': json['updated_at'] == null ? undefined : (new Date(json['updated_at'])),
         'sourceUrl': json['source_url'] == null ? undefined : json['source_url'],
+        'videoUrl': json['video_url'] == null ? undefined : json['video_url'],
         'internal': json['internal'] == null ? undefined : json['internal'],
         'showIngredientOverview': json['show_ingredient_overview'] == null ? undefined : json['show_ingredient_overview'],
         'nutrition': json['nutrition'] == null ? undefined : NutritionInformationFromJSON(json['nutrition']),
@@ -278,6 +285,7 @@ export function PatchedRecipeToJSONTyped(value?: Omit<PatchedRecipe, 'image'|'cr
         'working_time': value['workingTime'],
         'waiting_time': value['waitingTime'],
         'source_url': value['sourceUrl'],
+        'video_url': value['videoUrl'],
         'internal': value['internal'],
         'show_ingredient_overview': value['showIngredientOverview'],
         'nutrition': NutritionInformationToJSON(value['nutrition']),
