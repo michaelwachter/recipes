@@ -92,6 +92,39 @@ Knapp dahinter, aber thematisch interessant: [marcherschel/recipes](https://gith
 
 **Qualität:** Klein, ordentlich getestet, gut dokumentiert.
 
+## Pull Requests im Original (TandoorRecipes/recipes)
+
+Stand 1.12.2026: 73 offene PRs, dazu die 50 zuletzt ohne Merge geschlossenen. Ausgewertet nach Nutzen für unseren Fork.
+
+**Was auffällt:**
+- Viele kleine Fixes von Außenstehenden bleiben monatelang offen. Für unseren Fork lassen sie sich leicht übernehmen.
+- Die großen Umbauten von smilerz (Startseiten-Abschnitte #4596, neue Suche #4615, Fotos #4602, Zutaten-Kontextmenü #4601, Hierarchie-Editor #4597, Vitest #4595) wurden im April ohne Merge geschlossen. Daraus ist sein `preview`-Fork entstanden.
+- Der Maintainer lehnt zusätzliche Komplexität ab, z. B. „Essensplan-Eintrag erledigt“ (#4822) und zwei feste Schalter zum Ausblenden von Essensplan/Einkauf (#4875, er will die Navigation später flexibel konfigurierbar machen). Für unser Ziel „schlanker und meinungsstärker“ sind solche Ideen trotzdem interessant.
+
+**Sicherheit und Stabilität (für ein gemeinsames Fix-Paket):**
+| PR | Inhalt |
+|---|---|
+| [#4948](https://github.com/TandoorRecipes/recipes/pull/4948) | Freigabelink-Limit ließ sich umgehen (GHSA-qp54-v26h-9fr8) |
+| [#4951](https://github.com/TandoorRecipes/recipes/pull/4951) | Einmal-Einladung konnte doppelt eingelöst werden (GHSA-hrfg-24pr-8p7f) |
+| [#4925](https://github.com/TandoorRecipes/recipes/pull/4925) | Rezeptbild ersetzen nach Löschen klappte nicht |
+| [#4944](https://github.com/TandoorRecipes/recipes/pull/4944), [#4923](https://github.com/TandoorRecipes/recipes/pull/4923) | Abstürze beim Hinzufügen zur Einkaufsliste |
+| [#4967](https://github.com/TandoorRecipes/recipes/pull/4967), [#4954](https://github.com/TandoorRecipes/recipes/pull/4954), [#4947](https://github.com/TandoorRecipes/recipes/pull/4947) | 500er bei Einstellungen, `random=false`, leeren verschachtelten Feldern |
+
+**Funktionen mit Nutzen für uns:**
+| PR | Inhalt |
+|---|---|
+| [#4704](https://github.com/TandoorRecipes/recipes/pull/4704) | Zutaten-Notizen direkt sichtbar statt Tooltip (gut fürs Handy) |
+| [#4810](https://github.com/TandoorRecipes/recipes/pull/4810) | Zeiten als Stunden und Minuten |
+| [#4670](https://github.com/TandoorRecipes/recipes/pull/4670) | Startseiten-Essensplan nach Mahlzeit-Uhrzeit sortiert |
+| [#4527](https://github.com/TandoorRecipes/recipes/pull/4527) | Mehrere Essensplan-Einträge auf einmal löschen |
+| [#4718](https://github.com/TandoorRecipes/recipes/pull/4718) | Notiz pro Einkaufslisten-Eintrag |
+| [#4935](https://github.com/TandoorRecipes/recipes/pull/4935) | Export als lesbare Markdown-Dateien |
+| [#4559](https://github.com/TandoorRecipes/recipes/pull/4559) | Einkaufsliste an Bring! übertragen |
+| [#4942](https://github.com/TandoorRecipes/recipes/pull/4942), [#4800](https://github.com/TandoorRecipes/recipes/pull/4800) | Alle (LDAP/Social-)Nutzer in einen festen Space |
+| [#4875](https://github.com/TandoorRecipes/recipes/pull/4875) (abgelehnt) | Essensplan/Einkauf ausblendbar, Ausgangspunkt fürs Verschlanken |
+
+Die Feature-Kandidaten aus Forks und PRs sind als nummerierte Vorschau zum Auswählen aufbereitet (Artifact-Seite, Link im Projekt-Thread).
+
 ## Was wir lernen können
 
 1. **Fork-Änderungen vom Upstream-Code trennen.** Die Forks, die leicht mit Upstream mitziehen (silasg, Alex-Delaveau, DSchreyer, noahpetrie beim Theme), legen ihre Änderungen in eigene Dateien: eine eigene Django-App bzw. ein Plugin mit eigenen Migrationen, oder eine einzelne CSS-Datei. Für uns heißt das:
