@@ -261,6 +261,17 @@ def test_food_properties_skipped_on_create(u1_s1, space_1):
     assert len(get_response['food_properties']) > 0
 
 
+def test_create_with_null_unit_ingredient(u1_s1):
+    # ingredients like "2 eggs" have no unit, which nested writes must accept
+    recipe_data = {"name": "Test Recipe", "steps": [{"instruction": "Mix", "ingredients": [{"food": {"name": "egg"}, "unit": None, "amount": 2}]}]}
+
+    r = u1_s1.post(reverse(LIST_URL), recipe_data, content_type='application/json')
+    assert r.status_code == 201
+    ingredient = json.loads(r.content)['steps'][0]['ingredients'][0]
+    assert ingredient['unit'] is None
+    assert ingredient['food']['name'] == 'egg'
+
+
 def test_batch_update_keywords(u1_s1, space_1, space_2, recipe_1_s1):
     with scopes_disabled():
         kw1 = Keyword.objects.create(name='Keyword 1', space=space_1)
@@ -374,3 +385,14 @@ def test_share_link_logged_in_other_space(u1_s2, recipe_1_s1):
     assert u1_s2.get(reverse(DETAIL_URL, args=[recipe_1_s1.pk]) + f'?share={share.uuid}').status_code == 200
     # without the share link the recipe stays invisible
     assert u1_s2.get(reverse(DETAIL_URL, args=[recipe_1_s1.pk])).status_code == 404
+
+
+@pytest.mark.parametrize("servings,status", [(0, 400), (-2, 400), (1, 200), (4, 200)])
+def test_update_servings_minimum(servings, status, u1_s1, recipe_1_s1):
+    r = u1_s1.patch(reverse(DETAIL_URL, args={recipe_1_s1.id}), {'servings': servings}, content_type='application/json')
+    assert r.status_code == status
+
+
+def test_batch_update_servings_minimum(u1_s1, recipe_1_s1):
+    r = u1_s1.put(reverse('api:recipe-batch-update'), {'recipes': [recipe_1_s1.id], 'servings': 0}, content_type='application/json')
+    assert r.status_code == 400

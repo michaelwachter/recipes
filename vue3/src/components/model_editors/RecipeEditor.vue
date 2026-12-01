@@ -55,7 +55,7 @@
                                 <v-number-input :label="$t('WorkingTime')" v-model="editingObj.workingTime" :step="5"></v-number-input>
                             </v-col>
                             <v-col cols="12" md="6">
-                                <v-number-input :label="$t('Servings')" v-model="editingObj.servings">
+                                <v-number-input :label="$t('Servings')" v-model="editingObj.servings" :min="1">
                                     <template #append-inner>
                                         <v-btn icon variant="plain">
                                             <v-icon icon="fa-solid fa-sort-numeric-up"></v-icon>
@@ -291,7 +291,7 @@ function saveRecipeImage() {
         loading.value = true
         updateRecipeImage(editingObj.value.id, file.value).then(r => {
             file.value = null
-            setupState(props.item, props.itemId)
+            initializeEditor()
         }).catch(err => {
             useMessageStore().addMessage(MessageType.ERROR, {title: t('UPDATE_ERROR'), text: t('ErrorUpdatingImage')} as StructuredMessage, 8000)
         }).finally(() => {
@@ -305,7 +305,7 @@ function saveRecipeImage() {
  */
 function deleteImage() {
     updateRecipeImage(editingObj.value.id!, null).then(r => {
-        setupState(props.item, props.itemId)
+        initializeEditor()
     })
 }
 

@@ -205,7 +205,7 @@ class StandardFilterModelViewSet(viewsets.ModelViewSet):
                 raise APIException(_('Parameter updated_at incorrectly formatted'))
 
         limit = self.request.query_params.get('limit', None)
-        random = self.request.query_params.get('random', False)
+        random = str2bool(self.request.query_params.get('random', False))
         if limit is not None:
             if random:
                 queryset = queryset.order_by("?")[:int(limit)]
@@ -334,7 +334,7 @@ class FuzzyFilterMixin(viewsets.ModelViewSet, ExtendedRecipeMixin):
                 raise APIException(_('Parameter updated_at incorrectly formatted'))
 
         limit = self.request.query_params.get('limit', None)
-        random = self.request.query_params.get('random', False)
+        random = str2bool(self.request.query_params.get('random', False))
         if random:
             self.queryset = self.queryset.order_by("?")
         if limit is not None:
@@ -1119,6 +1119,8 @@ class FoodViewSet(LoggingMixin, TreeMixin, DeleteRelationMixing):
             return Response(content, status=status.HTTP_204_NO_CONTENT)
 
         amount = request.data.get('amount', 1)
+        if amount is None:
+            amount = 1
         unit = request.data.get('unit', None)
         content = {'msg': _(f'{obj.name} was added to the shopping list.')}
 
@@ -1299,10 +1301,11 @@ class FoodViewSet(LoggingMixin, TreeMixin, DeleteRelationMixing):
                 }
                 return Response(response, status=status.HTTP_400_BAD_REQUEST)
             except Exception as err:
+                print(f'unexpected error processing AI request: {err}')
                 traceback.print_exc()
                 response = {
                     'error': True,
-                    'msg': 'An unexpected error occurred while processing your AI request. \n\n' + str(err),
+                    'msg': 'An unexpected error occurred while processing your AI request. Please try again later.',
                 }
                 return Response(response, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -2139,10 +2142,11 @@ class RecipeViewSet(LoggingMixin, viewsets.ModelViewSet, DeleteRelationMixing):
                 }
                 return Response(response, status=status.HTTP_400_BAD_REQUEST)
             except Exception as err:
+                print(f'unexpected error processing AI request: {err}')
                 traceback.print_exc()
                 response = {
                     'error': True,
-                    'msg': 'An unexpected error occurred while processing your AI request. \n\n' + str(err),
+                    'msg': 'An unexpected error occurred while processing your AI request. Please try again later.',
                 }
                 return Response(response, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -2960,7 +2964,7 @@ class AiImportView(APIView):
                 traceback.print_exc()
                 response = {
                     'error': True,
-                    'msg': "Error processing AI results. Response Text:\n\n" + response_text + "\n\n" + traceback.format_exc()
+                    'msg': "Error processing AI results. Response Text:\n\n" + response_text
                 }
                 return Response(RecipeFromSourceResponseSerializer(context={'request': request}).to_representation(response), status=status.HTTP_400_BAD_REQUEST)
         else:
@@ -3043,10 +3047,11 @@ class AiStepSortView(APIView):
                 }
                 return Response(response, status=status.HTTP_400_BAD_REQUEST)
             except Exception as err:
+                print(f'unexpected error processing AI request: {err}')
                 traceback.print_exc()
                 response = {
                     'error': True,
-                    'msg': 'An unexpected error occurred while processing your AI request. \n\n' + str(err),
+                    'msg': 'An unexpected error occurred while processing your AI request. Please try again later.',
                 }
                 return Response(response, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

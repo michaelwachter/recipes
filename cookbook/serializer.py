@@ -70,6 +70,19 @@ class ScopedPrimaryKeyRelatedField(serializers.PrimaryKeyRelatedField):
 
 class WritableNestedModelSerializer(WNMS):
 
+    def _get_request_space(self):
+        # some endpoints (e.g. /api/user-preference/) are served with scopes_disabled
+        # before ScopeMiddleware sets request.space, so fall back to the user's
+        # active space like ScopedPrimaryKeyRelatedField does
+        request = self.context.get('request', None)
+        space = getattr(request, 'space', None) if request else None
+        if not space and request and request.user and request.user.is_authenticated:
+            try:
+                space = request.user.get_active_space()
+            except Exception:
+                space = None
+        return space
+
     # overload to_internal_value to allow using PK only on nested object
     def to_internal_value(self, data):
         """
@@ -79,6 +92,7 @@ class WritableNestedModelSerializer(WNMS):
         :param data: dict that was passed to the serializer
         :return: object from dict (trough super call)
         """
+        space = self._get_request_space()
         # iterate through every field on the posted object
         for f in list(data):
             if f not in self.fields:
@@ -89,7 +103,7 @@ class WritableNestedModelSerializer(WNMS):
                 if isinstance(data[f], int):
                     # retrieve from DB based on ID
                     if hasattr(self.fields[f].Meta.model, 'scoped_model'):
-                        instance = self.fields[f].Meta.model.objects.filter(id=data[f], space=self.context['request'].space).first()
+                        instance = self.fields[f].Meta.model.objects.filter(id=data[f], space=space).first()
                     else:
                         instance = self.fields[f].Meta.model.objects.filter(id=data[f]).first()
 
@@ -99,12 +113,12 @@ class WritableNestedModelSerializer(WNMS):
                     else:
                         del data[f]
                 elif data[f]:
-                    if hasattr(self.fields[f].Meta.model, 'scoped_model') and 'id' in data[f]:
+                    if hasattr(self.fields[f].Meta.model, 'scoped_model') and isinstance(data[f], dict) and 'id' in data[f]:
                         # if its a scoped model but the given ID does not exist in the space, remove from request as if it was never passed
-                        if not self.fields[f].Meta.model.objects.filter(id=data[f]['id'], space=self.context['request'].space).exists():
+                        if not self.fields[f].Meta.model.objects.filter(id=data[f]['id'], space=space).exists():
                             del data[f]
                     elif self.fields[f].Meta.model.__name__ == 'User':
-                        if not UserSpace.objects.filter(user_id=data[f]['id'], space=self.context['request'].space).exists():
+                        if not UserSpace.objects.filter(user_id=data[f]['id'], space=space).exists():
                             del data[f]
             elif issubclass(self.fields[f].__class__, serializers.ListSerializer):
                 # if the field is a ListSerializer get dict values of PKs provided
@@ -116,7 +130,7 @@ class WritableNestedModelSerializer(WNMS):
                     # merge non-pk values with retrieved values
                     if hasattr(self.fields[f].child.Meta.model, 'scoped_model'):
                         data[f] = [x for x in data[f] if not isinstance(x, int)] \
-                                  + list(self.fields[f].child.Meta.model.objects.filter(id__in=pk_data, space=self.context['request'].space).values(*required_fields))
+                                  + list(self.fields[f].child.Meta.model.objects.filter(id__in=pk_data, space=space).values(*required_fields))
                     else:
                         data[f] = [x for x in data[f] if not isinstance(x, int)] \
                                   + list(self.fields[f].child.Meta.model.objects.filter(id__in=pk_data).values(*required_fields))
@@ -129,7 +143,7 @@ class WritableNestedModelSerializer(WNMS):
                         data[f] = [x for x in data[f] if 'id' not in x or x.get('id') in allowed_set]
                     elif self.fields[f].child.Meta.model.__name__ == 'User':
                         # get list of allowed users from space members
-                        allowed_set = set(UserSpace.objects.filter(space=self.context['request'].space).values_list('user_id', flat=True))
+                        allowed_set = set(UserSpace.objects.filter(space=space).values_list('user_id', flat=True))
 
                         # Retain only valid entries while safely handling missing 'id' keys
                         data[f] = [x for x in data[f] if 'id' not in x or x.get('id') in allowed_set]
@@ -1420,6 +1434,12 @@ class RecipeSerializer(RecipeBaseSerializer):
         fph = FoodPropertyHelper(obj.space)  # initialize with object space since recipes might be viewed anonymously
         return fph.calculate_recipe_properties(obj)
 
+    def validate_servings(self, servings):
+        # a recipe with fewer than one serving can not be scaled (idea from smilerz/recipes 4cc93c9e)
+        if servings is not None and servings < 1:
+            raise serializers.ValidationError(_('Servings must be at least 1.'))
+        return servings
+
     def validate_steps(self, steps):
         """
         extra validator for ingredients to not only check for space (which is done by generic writable nested serializer)
@@ -1486,7 +1506,7 @@ class RecipeBatchUpdateSerializer(serializers.Serializer):
 
     working_time = serializers.IntegerField(required=False, allow_null=True)
     waiting_time = serializers.IntegerField(required=False, allow_null=True)
-    servings = serializers.IntegerField(required=False, allow_null=True)
+    servings = serializers.IntegerField(required=False, allow_null=True, min_value=1)
     servings_text = serializers.CharField(required=False, allow_null=True, allow_blank=True)
 
     private = serializers.BooleanField(required=False, allow_null=True)
@@ -1756,7 +1776,7 @@ class ShoppingListRecipeSerializer(serializers.ModelSerializer, ValidateRecipeMi
     created_by = UserSerializer(read_only=True)
 
     def validate_mealplan(self, mealplan):
-        if not has_meal_plan_permission(self.context['request'], mealplan):
+        if mealplan is not None and not has_meal_plan_permission(self.context['request'], mealplan):
             raise ValidationError('Permission Denied')
         return mealplan
 

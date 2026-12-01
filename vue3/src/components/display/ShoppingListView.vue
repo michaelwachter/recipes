@@ -344,7 +344,7 @@
 
 <script setup lang="ts">
 
-import {computed, onMounted, ref, shallowRef, toRef, watch} from "vue";
+import {computed, onBeforeUnmount, onMounted, ref, shallowRef, toRef, watch} from "vue";
 import {useShoppingStore} from "@/stores/ShoppingStore";
 import {ApiApi, Recipe, ResponseError, ShoppingList, ShoppingListEntry, ShoppingListRecipe, Supermarket, SupermarketCategory} from "@/openapi";
 import {ErrorMessageType, PreparedMessage, useMessageStore} from "@/stores/MessageStore";
@@ -422,10 +422,15 @@ watch(() => useShoppingStore().entriesByGroup, () => {
     selectedLines.value = []
 })
 
+/**
+ * pause auto sync while the tab is hidden, resume it when it is visible again
+ */
+function onVisibilityChange() {
+    useShoppingStore().autoSyncHasFocus = (document.visibilityState === 'visible')
+}
+
 onMounted(() => {
-    addEventListener("visibilitychange", (event) => {
-        useShoppingStore().autoSyncHasFocus = (document.visibilityState === 'visible')
-    });
+    window.addEventListener("visibilitychange", onVisibilityChange)
 
     useShoppingStore().refreshFromAPI()
 
@@ -469,7 +474,11 @@ function updateRecipeServings(recipe: ShoppingListRecipe, servings: number) {
 /**
  * run the autosync function in a loop
  */
+let autoSyncStopped = false
+
 function autoSyncLoop() {
+    if (autoSyncStopped) return
+
     // this should not happen in production but sometimes in development with HMR
     clearTimeout(useShoppingStore().autoSyncTimeoutId)
 
@@ -488,6 +497,15 @@ function autoSyncLoop() {
  */
 onBeforeRouteLeave(() => {
     clearTimeout(useShoppingStore().autoSyncTimeoutId)
+})
+
+/**
+ * the loop belongs to this list: leaving the route is not the only way it goes away (the meal plan's Shopping tab is unmounted when its dialog closes)
+ */
+onBeforeUnmount(() => {
+    autoSyncStopped = true
+    clearTimeout(useShoppingStore().autoSyncTimeoutId)
+    window.removeEventListener("visibilitychange", onVisibilityChange)
 })
 
 /**

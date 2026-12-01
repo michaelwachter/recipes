@@ -135,6 +135,27 @@ def test_list_filter(obj_1, obj_2, u1_s1):
     assert response['count'] == 1
 
 
+def test_list_random_false_is_not_shuffled(space_1, u1_s1):
+    # https://github.com/TandoorRecipes/recipes/issues/4931
+    # `random=false` (and `random=0` / `random=no`) must return the normal
+    # sorted list, not a shuffled one.
+    with scopes_disabled():
+        for i in range(10):
+            FoodFactory(name=f'food-{i:02d}', space=space_1)
+
+    def names(query):
+        response = json.loads(u1_s1.get(f'{reverse(LIST_URL)}?limit=10{query}').content)
+        assert response['count'] == 10
+        return [x['name'] for x in response['results']]
+
+    baseline = names('')
+    assert baseline == sorted(baseline)
+    for value in ['false', '0', 'no']:
+        assert names(f'&random={value}') == baseline
+    # `random=true` must still return the same items, in any order
+    assert sorted(names('&random=true')) == baseline
+
+
 @pytest.mark.parametrize("arg", [
     ['a_u', 403],
     ['g1_s1', 403],
@@ -813,3 +834,22 @@ def test_batch_update_shopping_lists(u1_s1, space_1, space_2):
 
     with scopes_disabled():
         assert food1.shopping_lists.count() == 0
+
+
+def test_batch_substitute_ignores_foreign_space(u1_s1, space_1, space_2):
+    """batch_update must not link a food of another space as substitute"""
+    with scopes_disabled():
+        own = FoodFactory(space=space_1)
+        own_sub = FoodFactory(space=space_1)
+        foreign = FoodFactory(space=space_2)
+
+    r = u1_s1.put(
+        reverse('api:food-batch-update'),
+        {'foods': [own.id], 'substitute_add': [own_sub.id, foreign.id]},
+        content_type='application/json',
+    )
+    assert r.status_code == 200
+
+    with scopes_disabled():
+        linked = set(own.substitute.values_list('id', flat=True))
+    assert linked == {own_sub.id}
