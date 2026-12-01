@@ -1288,7 +1288,7 @@ class StepSerializer(WritableNestedModelSerializer, ExtendedRecipeMixin):
     class Meta:
         model = Step
         fields = (
-            'id', 'name', 'instruction', 'ingredients', 'instructions_markdown', 'time', 'order', 'show_as_header', 'file', 'step_recipe',
+            'id', 'name', 'instruction', 'ingredients', 'instructions_markdown', 'time', 'waiting_time', 'order', 'show_as_header', 'file', 'step_recipe',
             'step_recipe_data', 'numrecipe', 'show_ingredients_table'
         )
 
@@ -1371,8 +1371,14 @@ class RecipeOverviewSerializer(RecipeBaseSerializer):
     new = serializers.SerializerMethodField('is_recipe_new', read_only=True)
     recent = serializers.CharField(read_only=True)
     rating = CustomDecimalField(required=False, allow_null=True, read_only=True)
-    last_cooked = serializers.DateTimeField(required=False, allow_null=True, read_only=True)
+    last_cooked = serializers.SerializerMethodField(read_only=True)
     created_by = UserSerializer(read_only=True)
+
+    @extend_schema_field(serializers.DateTimeField(allow_null=True))
+    def get_last_cooked(self, obj):
+        # from DSchreyer/recipes: the search annotates the date as `lastcooked`, a plain
+        # DateTimeField read the model attribute `last_cooked` and always reported null
+        return getattr(obj, 'lastcooked', None)
 
     def create(self, validated_data):
         pass
@@ -2343,7 +2349,7 @@ class StepExportSerializer(WritableNestedModelSerializer):
 
     class Meta:
         model = Step
-        fields = ('name', 'instruction', 'ingredients', 'time', 'order', 'show_as_header', 'show_ingredients_table')
+        fields = ('name', 'instruction', 'ingredients', 'time', 'waiting_time', 'order', 'show_as_header', 'show_ingredients_table')
 
 
 class RecipeExportSerializer(WritableNestedModelSerializer):

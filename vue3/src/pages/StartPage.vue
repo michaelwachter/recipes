@@ -1,6 +1,7 @@
 <template>
     <v-container>
         <horizontal-meal-plan-window v-if="useUserPreferenceStore().deviceSettings.start_showMealPlan"></horizontal-meal-plan-window>
+        <week-plan-shelf></week-plan-shelf>
 
         <v-card v-if="totalRecipes == 0" class="mt-5 mb-5">
             <v-card-title class="text-center"><i class="fa-solid fa-eye-slash"></i> {{ $t('search_no_recipes') }}</v-card-title>
@@ -40,8 +41,9 @@
             <horizontal-recipe-scroller :skeletons="4" mode="random" v-if="totalRecipes > 0"></horizontal-recipe-scroller>
             <horizontal-recipe-scroller :skeletons="4" mode="created_by" v-if="totalRecipes > 10"></horizontal-recipe-scroller>
             <horizontal-recipe-scroller :skeletons="2" mode="rating" v-if="totalRecipes > 10"></horizontal-recipe-scroller>
-            <horizontal-recipe-scroller :skeletons="4" mode="keyword" v-if="totalRecipes > 25"></horizontal-recipe-scroller>
-            <horizontal-recipe-scroller :skeletons="4" mode="random" v-if="totalRecipes > 25"></horizontal-recipe-scroller>
+            <!-- fork: shelves from the cook log instead of a second keyword and random shelf -->
+            <horizontal-recipe-scroller :skeletons="4" mode="cooked" v-if="totalRecipes > 0"></horizontal-recipe-scroller>
+            <horizontal-recipe-scroller :skeletons="4" mode="forgotten" v-if="totalRecipes > 0"></horizontal-recipe-scroller>
 
             <v-row>
                 <v-col class="text-center">
@@ -60,6 +62,7 @@ import {onMounted, ref} from "vue"
 import {ApiApi} from "@/openapi"
 import HorizontalRecipeScroller from "@/components/display/HorizontalRecipeWindow.vue"
 import HorizontalMealPlanWindow from "@/components/display/HorizontalMealPlanWindow.vue"
+import WeekPlanShelf from "@/components/display/WeekPlanShelf.vue"
 import SearchPage from "@/pages/SearchPage.vue";
 import {useUserPreferenceStore} from "@/stores/UserPreferenceStore";
 import {useRouter} from "vue-router";

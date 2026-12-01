@@ -43,6 +43,13 @@
                                     </v-list-item-subtitle>
                                     <model-edit-dialog model="MealPlan" :item="p" v-if="!p.recipe"></model-edit-dialog>
                                     <template #append>
+                                        <!-- fork: one tap logs the planned recipe as cooked today (idea from DSchreyer/recipes) -->
+                                        <v-btn v-if="p.recipe && mealPlanGridItem.date.hasSame(DateTime.now(), 'day')" icon variant="plain"
+                                               :color="cookedPlanIds.has(p.id!) ? 'success' : undefined" :loading="cookingPlanId == p.id"
+                                               :aria-label="cookedPlanIds.has(p.id!) ? $t('CookedToday') : $t('MarkAsCooked')"
+                                               @click.stop="markCooked(p)">
+                                            <v-icon :icon="cookedPlanIds.has(p.id!) ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle-check'"></v-icon>
+                                        </v-btn>
                                         <v-btn icon variant="plain">
                                             <v-icon icon="$menu"></v-icon>
                                             <v-menu activator="parent">
@@ -75,7 +82,9 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref} from 'vue'
 import {useDisplay} from "vuetify";
-import {MealPlan} from "@/openapi";
+import {ApiApi, CookLog, MealPlan} from "@/openapi";
+import {ErrorMessageType, MessageType, useMessageStore} from "@/stores/MessageStore";
+import {useI18n} from "vue-i18n";
 import {useMealPlanStore} from "@/stores/MealPlanStore";
 import {DateTime} from "luxon";
 import {homePageCols} from "@/utils/breakpoint_utils";
@@ -83,6 +92,7 @@ import ModelEditDialog from "@/components/dialogs/ModelEditDialog.vue";
 import {useRouter} from "vue-router";
 
 const router = useRouter()
+const {t} = useI18n()
 const {name} = useDisplay()
 
 const loading = ref(false)
@@ -141,10 +151,52 @@ let mealPlanWindows = computed(() => {
 
 onMounted(() => {
     loading.value = true
-    useMealPlanStore().refreshFromAPI(DateTime.now().toJSDate(), DateTime.now().plus({days: 7}).toJSDate()).finally(() => {
+    useMealPlanStore().refreshFromAPI(DateTime.now().toJSDate(), DateTime.now().plus({days: 7}).toJSDate()).then(() => {
+        loadCookedToday()
+    }).finally(() => {
         loading.value = false
     })
 })
+
+/** ids of today's plan entries whose recipe already has a cook log from today */
+const cookedPlanIds = ref(new Set<number>())
+const cookingPlanId = ref<number | null>(null)
+
+function todaysRecipePlans() {
+    return useMealPlanStore().planList.filter((m: MealPlan) => m.recipe && DateTime.fromJSDate(m.fromDate).startOf('day') <= DateTime.now().startOf('day')
+        && DateTime.fromJSDate(m.toDate ?? m.fromDate).startOf('day') >= DateTime.now().startOf('day'))
+}
+
+/**
+ * mark the plan entries of today as cooked when their recipe got a cook log today, so the button shows the state after a reload
+ */
+function loadCookedToday() {
+    const api = new ApiApi()
+    todaysRecipePlans().forEach(plan => {
+        api.apiCookLogList({recipe: plan.recipe!.id!, pageSize: 100}).then(r => {
+            if ((r.results ?? []).some(log => log.createdAt && DateTime.fromJSDate(log.createdAt).hasSame(DateTime.now(), 'day'))) {
+                cookedPlanIds.value = new Set([...cookedPlanIds.value, plan.id!])
+            }
+        }).catch(() => {
+        })
+    })
+}
+
+/**
+ * log the planned recipe as cooked now, with the planned servings
+ */
+function markCooked(plan: MealPlan) {
+    if (cookedPlanIds.value.has(plan.id!) || cookingPlanId.value != null) return
+    cookingPlanId.value = plan.id!
+    new ApiApi().apiCookLogCreate({cookLog: {recipe: plan.recipe!.id!, servings: plan.servings, createdAt: new Date()} as CookLog}).then(() => {
+        cookedPlanIds.value = new Set([...cookedPlanIds.value, plan.id!])
+        useMessageStore().addMessage(MessageType.SUCCESS, {title: t('CookedToday'), text: plan.recipe!.name}, 2500)
+    }).catch(err => {
+        useMessageStore().addError(ErrorMessageType.CREATE_ERROR, err)
+    }).finally(() => {
+        cookingPlanId.value = null
+    })
+}
 
 function clickMealPlan(plan: MealPlan) {
     if (plan.recipe) {

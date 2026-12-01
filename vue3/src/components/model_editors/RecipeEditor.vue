@@ -54,6 +54,12 @@
                             <v-col cols="12" md="6">
                                 <v-number-input :label="$t('WorkingTime')" v-model="editingObj.workingTime" :step="5"></v-number-input>
                             </v-col>
+                            <!-- fork: take the recipe times from the steps' times -->
+                            <v-col cols="12" class="pt-0" v-if="canTakeStepTimes">
+                                <v-btn variant="text" size="small" prepend-icon="fa-solid fa-calculator" @click="takeStepTimes()">
+                                    {{ $t('TakeTimesFromSteps', {working: stepTimes.working, waiting: stepTimes.waiting}) }}
+                                </v-btn>
+                            </v-col>
                             <v-col cols="12" md="6">
                                 <v-number-input :label="$t('Servings')" v-model="editingObj.servings">
                                     <template #append-inner>
@@ -186,8 +192,9 @@
 </template>
 
 <script setup lang="ts">
+import {stepTimeTotals} from "@/utils/step_times";
 
-import {onMounted, PropType, ref, shallowRef, watch} from "vue";
+import {computed, onMounted, PropType, ref, shallowRef, watch} from "vue";
 import {ApiApi, Ingredient, Recipe, Step} from "@/openapi";
 import ModelEditorBase from "@/components/model_editors/ModelEditorBase.vue";
 import {useModelEditorFunctions} from "@/composables/useModelEditorFunctions";
@@ -405,6 +412,19 @@ function scaleRecipe(targetServings: number) {
         })
     })
     editingObj.value.servings = targetServings
+}
+
+
+/**
+ * fork: working and waiting time summed over the steps, offered when they differ from the recipe's own times
+ */
+const stepTimes = computed(() => stepTimeTotals(editingObj.value.steps))
+const canTakeStepTimes = computed(() => (stepTimes.value.working > 0 || stepTimes.value.waiting > 0)
+    && (stepTimes.value.working != (editingObj.value.workingTime ?? 0) || stepTimes.value.waiting != (editingObj.value.waitingTime ?? 0)))
+
+function takeStepTimes() {
+    editingObj.value.workingTime = stepTimes.value.working
+    editingObj.value.waitingTime = stepTimes.value.waiting
 }
 
 </script>

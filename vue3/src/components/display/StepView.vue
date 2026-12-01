@@ -11,6 +11,10 @@
                         <v-btn size="small" color="info" v-if="step.time != undefined && step.time > 0" @click="timerRunning = true"><i
                             class="fas fa-stopwatch mr-1 fa-fw"></i> {{ step.time }}
                         </v-btn>
+                        <!-- fork: waiting time per step, tapping starts a timer for it -->
+                        <v-btn size="small" color="secondary" v-if="step.waitingTime != undefined && step.waitingTime > 0" @click="waitingTimerRunning = true"
+                               :aria-label="$t('WaitingTime') + ' ' + step.waitingTime"><i class="fas fa-hourglass-half mr-1 fa-fw"></i> {{ step.waitingTime }}
+                        </v-btn>
                         <v-btn size="small" color="success" v-if="hasDetails" @click="stepChecked = !stepChecked"><i class="fas fa-fw"
                                                                                                                      :class="{'fa-check': !stepChecked, 'fa-times': stepChecked}"></i>
                         </v-btn>
@@ -20,6 +24,7 @@
         </v-card-title>
         <template v-if="!stepChecked">
             <timer :seconds="step.time != undefined ? step.time*60 : 0" @stop="timerRunning = false" v-if="timerRunning"></timer>
+            <timer :seconds="step.waitingTime != undefined ? step.waitingTime*60 : 0" @stop="waitingTimerRunning = false" v-if="waitingTimerRunning"></timer>
             <v-card-text v-if="step.ingredients.length > 0 || step.instruction != ''">
                 <v-row>
                     <v-col :cols="(useUserPreferenceStore().isPrintMode) ? 6 : 12" md="6" v-if="step.ingredients.length > 0 && (step.showIngredientsTable || step.show_ingredients_table)">
@@ -79,6 +84,7 @@ const props = defineProps({
 })
 
 const timerRunning = ref(false)
+const waitingTimerRunning = ref(false)
 const stepChecked = ref(false)
 
 const hasDetails = computed(() => {
