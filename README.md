@@ -1,3 +1,22 @@
+> [!NOTE]
+> **Dies ist ein persönlicher Fork von [Tandoor Recipes](https://github.com/TandoorRecipes/recipes)**, nicht das offizielle Projekt.
+> *This is a personal fork of Tandoor Recipes, not the official project. For the official app, documentation and support please use the original repository.*
+>
+> **Warum es diesen Fork gibt:** Tandoor läuft hier selbst gehostet für einen Haushalt und wird vor allem im mobilen Browser genutzt.
+> Der Fork passt die App an diesen Alltag an:
+>
+> - **Optionales Modern-Design:** kompakter, moderner Look mit sanften Übergängen, pro Gerät umschaltbar. Das klassische Design bleibt Standard.
+> - **Mobil zuerst:** Bedienung auf iPhone (Safari) und Android (Chrome) verbessern.
+> - **Video-Support:** Videos zu Rezepten und einzelnen Schritten.
+> - **Neue Funktionen und Verschlanken:** ausgewählte Ideen aus anderen Forks und offenen Pull Requests übernehmen, selten genutzte Optionen ausblenden.
+> - **Wartung:** Fehlerbehebungen, Tests und Paket-Updates.
+>
+> Änderungen bleiben möglichst kompatibel zum Original (Datenbank-Migrationen nur additiv, REST-API unverändert für Apps wie kitshn),
+> damit Updates vom Original weiter einfach übernommen werden können. Was sich bewährt, kann als Pull Request zurück an Tandoor gehen.
+>
+> Entwicklung läuft auf dem Branch `develop`. Aktueller Stand und offene Arbeiten: [HANDOVER.md](HANDOVER.md), Details unter [docs/fork](docs/fork).
+> Lizenz wie das Original: [GNU AGPL v3 mit „Commons Clause“](LICENSE.md) (kein Verkauf der Software).
+
 <h1 align="center">
   <br>
   <a href="https://tandoor.dev"><img src="https://github.com/vabene1111/recipes/raw/develop/docs/logo_color.svg" height="256px" width="256px"></a>
