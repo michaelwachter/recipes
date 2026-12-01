@@ -33,8 +33,15 @@
                                                :title="$t('RecipeImageUpload')"
                                                density="compact"
                                                icon="fa-solid fa-image"
+                                               accept="image/*"
                                 >
                                 </v-file-upload>
+                                <!-- fork: crop the chosen photo, or the current one -->
+                                <v-btn v-if="file || editingObj.image" variant="text" size="small" prepend-icon="fa-solid fa-crop-simple" class="mt-1"
+                                       @click="openCrop()">{{ $t('CropPhoto') }}
+                                </v-btn>
+                                <image-crop-dialog v-if="cropSrc" v-model="cropDialog" :src="cropSrc" :file-name="file?.name ?? 'image.jpg'"
+                                                   @cropped="onCropped"></image-crop-dialog>
                             </v-col>
                             <v-col cols="12" md="6" v-if="editingObj.image">
                                 <v-img style="max-height: 180px" cover class="mb-2" :src="editingObj.image">
@@ -197,7 +204,8 @@
 <script setup lang="ts">
 import {stepTimeTotals} from "@/utils/step_times";
 
-import {computed, onMounted, PropType, ref, shallowRef, watch} from "vue";
+import {computed, onBeforeUnmount, onMounted, PropType, ref, shallowRef, watch} from "vue";
+import ImageCropDialog from "@/components/dialogs/ImageCropDialog.vue";
 import {ApiApi, Ingredient, Recipe, Step} from "@/openapi";
 import ModelEditorBase from "@/components/model_editors/ModelEditorBase.vue";
 import {useModelEditorFunctions} from "@/composables/useModelEditorFunctions";
@@ -252,6 +260,47 @@ const dialogStepManager = ref(false)
 
 const {fileApiLoading, updateRecipeImage} = useFileApi()
 const file = shallowRef<File | null>(null)
+
+/**
+ * fork: photo cropping. A newly chosen photo opens the crop dialog right away, the cropped file replaces it.
+ */
+const cropDialog = ref(false)
+const cropSrc = ref<string | null>(null)
+let fileFromCrop = false
+
+function setCropSource(src: string | null) {
+    if (cropSrc.value?.startsWith('blob:')) URL.revokeObjectURL(cropSrc.value)
+    cropSrc.value = src
+}
+
+function openCrop() {
+    if (file.value) {
+        setCropSource(URL.createObjectURL(file.value))
+    } else if (editingObj.value.image) {
+        setCropSource(editingObj.value.image)
+    } else {
+        return
+    }
+    cropDialog.value = true
+}
+
+function onCropped(cropped: File) {
+    fileFromCrop = true
+    file.value = cropped
+}
+
+watch(file, (newFile) => {
+    if (fileFromCrop) {
+        fileFromCrop = false
+        return
+    }
+    const chosen = Array.isArray(newFile) ? newFile[0] : newFile
+    if (chosen && chosen.type?.startsWith('image/')) {
+        openCrop()
+    }
+})
+
+onBeforeUnmount(() => setCropSource(null))
 
 const aiStepSortLoading = ref(false)
 
