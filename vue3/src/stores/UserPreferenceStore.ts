@@ -3,7 +3,8 @@ import {useStorage} from "@vueuse/core";
 import {ErrorMessageType, PreparedMessage, useMessageStore} from "@/stores/MessageStore";
 import {ApiApi, ServerSettings, Space, Unit, UserPreference, UserSpace} from "@/openapi";
 import {ShoppingGroupingOptions} from "@/types/Shopping";
-import {computed, ComputedRef, ref} from "vue";
+import {computed, ComputedRef, ref, watch} from "vue";
+import {applyModernDesign, updateBrowserChrome} from "@/utils/modern_design";
 import {DeviceSettings} from "@/types/settings";
 import {useTheme} from "vuetify";
 import {useRouter} from "vue-router";
@@ -257,6 +258,7 @@ export const useUserPreferenceStore = defineStore('user_preference_store', () =>
             general_closedHelpAlerts: [],
 
             nav_hiddenItems: [],
+            general_modernDesign: false,
         }
     }
 
@@ -264,12 +266,18 @@ export const useUserPreferenceStore = defineStore('user_preference_store', () =>
      * applies user settings regarding themes/styling
      */
     function updateTheme() {
+        // optional modern design is a per device setting, never used for printing
+        applyModernDesign(deviceSettings.value.general_modernDesign && !isPrintMode.value)
+
         if (userSettings.value.theme == 'TANDOOR_DARK' && !isPrintMode.value) {
             theme.change('dark')
         } else {
             theme.change('light')
         }
+        updateBrowserChrome(theme.global.current.value.colors.background)
     }
+
+    watch(() => deviceSettings.value.general_modernDesign, () => updateTheme())
 
     function init() {
         const promises = [] as Promise<any>[]

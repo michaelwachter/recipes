@@ -6,11 +6,11 @@
             </a>
         </v-app-bar>
         <v-app-bar :color="useUserPreferenceStore().activeSpace.navBgColor ? useUserPreferenceStore().activeSpace.navBgColor : useUserPreferenceStore().userSettings.navBgColor"
-                   flat density="comfortable" v-if="useUserPreferenceStore().isAuthenticated && !useUserPreferenceStore().isPrintMode"
+                   flat :density="modernDesign ? 'compact' : 'comfortable'" class="tm-main-bar" v-if="useUserPreferenceStore().isAuthenticated && !useUserPreferenceStore().isPrintMode"
                    :absolute="!useUserPreferenceStore().userSettings.navSticky"
                    :scroll-behavior="useUserPreferenceStore().userSettings.navSticky ? 'elevate' : ''">
             <router-link :to="{ name: 'StartPage', params: {} }">
-                <v-img src="../../assets/brand_logo.svg" width="140px" class="ms-2"
+                <v-img src="../../assets/brand_logo.svg" width="140px" class="ms-2 tm-brand-logo"
                        v-if="useUserPreferenceStore().userSettings.navShowLogo && !useUserPreferenceStore().activeSpace.navLogo"></v-img>
                 <v-img :src="useUserPreferenceStore().activeSpace.navLogo.preview" width="140px" class="ms-2"
                        v-if="useUserPreferenceStore().userSettings.navShowLogo && useUserPreferenceStore().activeSpace.navLogo != undefined"></v-img>
@@ -92,18 +92,22 @@
         <v-bottom-navigation grow v-if="useUserPreferenceStore().isAuthenticated && !lgAndUp && !useUserPreferenceStore().isPrintMode">
             <v-btn value="recent" :to="{ name: 'StartPage', params: {} }">
                 <v-icon icon="fa-fw fas fa-book "/>
+                <span class="tm-nav-label" v-if="modernDesign">{{ $t('Recipes') }}</span>
             </v-btn>
 
             <v-btn value="favorites" to="/mealplan" v-if="isNavigationItemVisible('MealPlanPage')">
                 <v-icon icon="fa-fw fas fa-calendar-alt"></v-icon>
+                <span class="tm-nav-label" v-if="modernDesign">{{ $t('Meal_Plan') }}</span>
             </v-btn>
 
             <v-btn value="nearby" to="/shopping" v-if="isNavigationItemVisible('ShoppingListPage')">
                 <v-icon icon="fa-fw fas fa-shopping-cart"></v-icon>
+                <span class="tm-nav-label" v-if="modernDesign">{{ $t('Shopping_list') }}</span>
             </v-btn>
 
             <v-btn value="nearby">
                 <v-icon icon="fa-fw fas fa-bars"></v-icon>
+                <span class="tm-nav-label" v-if="modernDesign">{{ $t('More') }}</span>
                 <v-bottom-sheet activator="parent" close-on-content-click>
                     <v-list nav>
                         <menu-user-info></menu-user-info>
@@ -130,7 +134,7 @@ import {toVuetifyLocale} from "@/vuetify"
 import VSnackbarQueued from "@/components/display/VSnackbarQueued.vue";
 import {useUserPreferenceStore} from "@/stores/UserPreferenceStore";
 import NavigationDrawerContextMenu from "@/components/display/NavigationDrawerContextMenu.vue";
-import {nextTick, onMounted} from "vue";
+import {computed, nextTick, onMounted} from "vue";
 import {isSpaceAboveLimit} from "@/utils/logic_utils";
 import {useTitle} from "@vueuse/core";
 import HelpDialog from "@/components/dialogs/HelpDialog.vue";
@@ -142,6 +146,11 @@ import {AuthenticationCurrentSessionApi} from "@/authapi";
 import {ErrorMessageType, useMessageStore} from "@/stores/MessageStore.ts";
 
 const {lgAndUp} = useDisplay()
+
+/**
+ * optional modern design (per device setting), only changes visuals
+ */
+const modernDesign = computed(() => useUserPreferenceStore().deviceSettings.general_modernDesign && !useUserPreferenceStore().isPrintMode)
 const {t} = useI18n()
 
 const title = useTitle()

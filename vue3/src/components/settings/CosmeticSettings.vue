@@ -11,6 +11,9 @@
         <v-select :label="$t('Theme')" class="mt-4" v-model="useUserPreferenceStore().userSettings.theme" :items="[{title: 'Tandoor', value: 'TANDOOR'}, {title: 'Tandoor Dark', value: 'TANDOOR_DARK'}, ]">
         </v-select>
 
+        <v-switch :label="$t('ModernDesign')" :hint="$t('ModernDesign_Help')" persistent-hint class="mb-2"
+                  v-model="useUserPreferenceStore().deviceSettings.general_modernDesign"></v-switch>
+
         <v-checkbox :label="$t('Show_Logo')" :hint="$t('Show_Logo_Help')" persistent-hint v-model="useUserPreferenceStore().userSettings.navShowLogo"></v-checkbox>
         <v-checkbox :label="$t('Sticky_Nav')" :hint="$t('Sticky_Nav_Help')" persistent-hint v-model="useUserPreferenceStore().userSettings.navSticky"></v-checkbox>
 

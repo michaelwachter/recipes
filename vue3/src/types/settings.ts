@@ -33,4 +33,5 @@ export type DeviceSettings = {
 
     /** fork: route names of menu entries the user hid on this device */
     nav_hiddenItems: string[]
+    general_modernDesign: boolean
 }

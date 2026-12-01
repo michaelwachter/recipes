@@ -1,0 +1,446 @@
+/*
+ * Optional "modern" design, only active when <html> has the class `tandoor-modern`
+ * (toggled per device in Settings > Cosmetic, see utils/modern_design.ts).
+ * Visual changes only: typography, density, surfaces, motion and mobile layout.
+ */
+
+html.tandoor-modern {
+    --tm-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --tm-radius: 16px;
+    --tm-radius-sm: 10px;
+    --tm-ease: cubic-bezier(.2, .8, .2, 1);
+    --tm-hairline: rgba(var(--v-border-color), var(--v-border-opacity));
+    --tm-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px -16px rgba(0, 0, 0, .35);
+    --tm-glass: rgba(var(--v-theme-surface), .78);
+    /* slightly smaller base size: everything sized in rem becomes a bit more compact */
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- mobile browser basics (iOS Safari, Android Chrome) ---------- */
+
+html.tandoor-modern {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS 26 Safari tints its toolbars from the body background */
+html.tandoor-modern, html.tandoor-modern body {
+    background: rgb(var(--v-theme-background));
+}
+
+/* no double-tap zoom delay on controls */
+.tandoor-modern .v-btn, .tandoor-modern .v-list-item, .tandoor-modern .v-chip,
+.tandoor-modern a, .tandoor-modern button, .tandoor-modern [role="button"] {
+    touch-action: manipulation;
+}
+
+/* iOS zooms into inputs with a font size below 16px, the smaller base size must not trigger that */
+@media (pointer: coarse) {
+    .tandoor-modern input, .tandoor-modern textarea, .tandoor-modern select,
+    .tandoor-modern .v-field__input {
+        font-size: 16px !important;
+    }
+}
+
+/* landscape on notched phones: keep content clear of the sensor housing */
+.tandoor-modern .v-main {
+    padding-left: calc(var(--v-layout-left, 0px) + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(var(--v-layout-right, 0px) + env(safe-area-inset-right, 0px)) !important;
+}
+
+.tandoor-modern .tm-main-bar .v-toolbar__content {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* scrolling inside dialogs and sheets should not scroll the page behind them */
+.tandoor-modern .v-overlay__content .v-card-text,
+.tandoor-modern .v-bottom-sheet .v-list {
+    overscroll-behavior: contain;
+}
+
+/* ---------- typography ---------- */
+
+.tandoor-modern .v-application,
+.tandoor-modern .v-application [class*="text-h"],
+.tandoor-modern .v-application [class*="text-body"],
+.tandoor-modern .v-application [class*="text-subtitle"],
+.tandoor-modern .v-application .text-caption,
+.tandoor-modern .v-application .text-button,
+.tandoor-modern .v-overlay-container {
+    font-family: var(--tm-font) !important;
+}
+
+.tandoor-modern .v-application h1, .tandoor-modern .v-application h2, .tandoor-modern .v-application h3,
+.tandoor-modern .v-application h4, .tandoor-modern .v-application h5,
+.tandoor-modern .text-h1, .tandoor-modern .text-h2, .tandoor-modern .text-h3,
+.tandoor-modern .text-h4, .tandoor-modern .text-h5, .tandoor-modern .text-h6,
+.tandoor-modern .v-card-title, .tandoor-modern .v-toolbar-title {
+    letter-spacing: -0.015em !important;
+    font-weight: 650;
+}
+
+.tandoor-modern .text-h4 { font-size: 1.75rem !important; line-height: 1.2 !important; }
+.tandoor-modern .text-h5 { font-size: 1.4rem !important; line-height: 1.25 !important; }
+.tandoor-modern .text-h6 { font-size: 1.15rem !important; line-height: 1.3 !important; }
+
+.tandoor-modern .v-btn {
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 600;
+}
+
+/* ---------- surfaces ---------- */
+
+.tandoor-modern .v-card {
+    border-radius: var(--tm-radius);
+}
+
+.tandoor-modern .v-card--variant-elevated {
+    box-shadow: var(--tm-shadow) !important;
+    border: 1px solid var(--tm-hairline);
+}
+
+.tandoor-modern .v-card--variant-outlined {
+    border-color: var(--tm-hairline);
+}
+
+.tandoor-modern .v-card--link,
+.tandoor-modern .v-card[href] {
+    transition: transform .25s var(--tm-ease), box-shadow .25s var(--tm-ease);
+}
+
+@media (hover: hover) {
+    .tandoor-modern .v-card--link:hover,
+    .tandoor-modern .v-card[href]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, .05), 0 16px 32px -18px rgba(0, 0, 0, .45) !important;
+    }
+}
+
+.tandoor-modern .v-btn:not(.v-btn--icon):not(.v-btn--rounded) {
+    border-radius: var(--tm-radius-sm);
+}
+
+.tandoor-modern .v-btn--variant-elevated {
+    box-shadow: none;
+}
+
+.tandoor-modern .v-chip--label {
+    border-radius: 8px;
+}
+
+.tandoor-modern .v-list {
+    background: transparent;
+}
+
+.tandoor-modern .v-menu > .v-overlay__content > .v-list,
+.tandoor-modern .v-menu > .v-overlay__content > .v-card,
+.tandoor-modern .v-autocomplete__content > .v-list,
+.tandoor-modern .v-select__content > .v-list {
+    background: rgb(var(--v-theme-surface));
+    border: 1px solid var(--tm-hairline);
+    border-radius: 14px !important;
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .35) !important;
+    padding: 6px;
+}
+
+.tandoor-modern .v-menu .v-list-item {
+    border-radius: 8px;
+    min-height: 40px;
+}
+
+.tandoor-modern .v-dialog > .v-overlay__content > .v-card,
+.tandoor-modern .v-dialog > .v-overlay__content > form > .v-card {
+    border-radius: 20px;
+}
+
+.tandoor-modern .v-overlay__scrim {
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.tandoor-modern .v-bottom-sheet > .v-bottom-sheet__content.v-overlay__content {
+    border-radius: 22px 22px 0 0;
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgb(var(--v-theme-surface));
+}
+
+.tandoor-modern .v-bottom-sheet .v-list {
+    padding-top: 18px;
+}
+
+.tandoor-modern .v-bottom-sheet .v-list::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 4px;
+    background: rgba(var(--v-theme-on-surface), .2);
+}
+
+.tandoor-modern .v-table {
+    border-radius: 12px;
+    background: rgb(var(--v-theme-surface));
+}
+
+/* ---------- top bar ---------- */
+
+.tandoor-modern .tm-main-bar.v-app-bar {
+    background: var(--tm-glass) !important;
+    color: rgb(var(--v-theme-on-surface)) !important;
+    backdrop-filter: saturate(1.6) blur(16px);
+    -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    border-bottom: 1px solid var(--tm-hairline);
+    box-shadow: none !important;
+}
+
+/* the default logo has dark lettering, the glass bar is dark in the dark theme */
+.tandoor-modern .v-theme--dark .tm-brand-logo {
+    filter: invert(1) hue-rotate(180deg) brightness(1.1);
+}
+
+.tandoor-modern .tm-main-bar .v-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+/* ---------- navigation drawer (desktop) ---------- */
+
+.tandoor-modern .v-navigation-drawer {
+    background: rgb(var(--v-theme-background));
+    border-right: 1px solid var(--tm-hairline) !important;
+}
+
+.tandoor-modern .v-navigation-drawer .v-list-item {
+    min-height: 40px;
+    margin: 1px 8px;
+    border-radius: 10px;
+    padding-inline: 12px !important;
+}
+
+.tandoor-modern .v-navigation-drawer .v-list-item--active > .v-list-item__overlay {
+    opacity: .1;
+}
+
+.tandoor-modern .v-navigation-drawer .v-list-item--active {
+    font-weight: 600;
+}
+
+/* ---------- bottom navigation (mobile): floating glass bar ---------- */
+
+.tandoor-modern .v-bottom-navigation {
+    left: 12px !important;
+    width: calc(100% - 24px) !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 22px;
+    background: var(--tm-glass) !important;
+    backdrop-filter: saturate(1.6) blur(16px);
+    -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    border: 1px solid var(--tm-hairline);
+    box-shadow: 0 10px 30px -14px rgba(0, 0, 0, .45) !important;
+    overflow: hidden;
+}
+
+.tandoor-modern .v-bottom-navigation .v-btn {
+    flex-direction: column;
+    font-size: .7rem;
+    font-weight: 500;
+    color: rgba(var(--v-theme-on-surface), .65);
+    border-radius: 0;
+}
+
+.tandoor-modern .v-bottom-navigation .v-btn .v-btn__overlay {
+    display: none;
+}
+
+.tandoor-modern .v-bottom-navigation .v-btn .v-btn__content {
+    flex-direction: column;
+    gap: 2px;
+}
+
+.tandoor-modern .v-bottom-navigation .v-btn .v-icon {
+    width: 52px;
+    height: 28px;
+    border-radius: 99px;
+    font-size: 1.05rem;
+    transition: background-color .25s var(--tm-ease), transform .25s var(--tm-ease);
+}
+
+.tandoor-modern .v-bottom-navigation .v-btn--active {
+    color: rgb(var(--v-theme-on-surface));
+    font-weight: 650;
+}
+
+.tandoor-modern .v-bottom-navigation .v-btn--active .v-icon {
+    background: rgba(var(--v-theme-primary), .18);
+    color: rgb(var(--v-theme-primary));
+}
+
+.tandoor-modern .v-bottom-navigation .v-btn:active .v-icon {
+    transform: scale(.92);
+}
+
+/* keep content clear of the floating bottom bar */
+.tandoor-modern .v-main {
+    padding-bottom: calc(var(--v-layout-bottom, 0px) + 20px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.tm-nav-label {
+    display: none;
+}
+
+.tandoor-modern .tm-nav-label {
+    display: block;
+    line-height: 1;
+}
+
+/* ---------- inputs ---------- */
+
+.tandoor-modern .v-field--variant-outlined .v-field__outline {
+    --v-field-border-opacity: .16;
+}
+
+.tandoor-modern .v-field--variant-outlined.v-field--focused .v-field__outline {
+    --v-field-border-opacity: 1;
+}
+
+/* ---------- recipe cards ---------- */
+
+.tandoor-modern .recipe-card-image {
+    border-radius: 14px !important;
+    overflow: hidden;
+}
+
+.tandoor-modern .recipe-card-image .v-img__img {
+    transition: transform .45s var(--tm-ease);
+}
+
+@media (hover: hover) {
+    .tandoor-modern a:hover .recipe-card-image .v-img__img {
+        transform: scale(1.04);
+    }
+}
+
+.tandoor-modern a:active .recipe-card-image {
+    transform: scale(.98);
+    transition: transform .15s var(--tm-ease);
+}
+
+.tandoor-modern .recipe-card-title {
+    font-weight: 650 !important;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes tm-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes tm-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes tm-fade-in {
+    from { opacity: 0; }
+}
+
+.tandoor-modern .v-main > * {
+    animation: tm-rise .32s var(--tm-ease) both;
+}
+
+/* page transitions (View Transitions API, see setupModernPageTransitions) */
+html.tandoor-modern::view-transition-old(root) {
+    animation: tm-fade-out .14s ease-in both;
+}
+
+html.tandoor-modern::view-transition-new(root) {
+    animation: tm-fade-in .22s var(--tm-ease) both;
+}
+
+.tandoor-modern .v-btn,
+.tandoor-modern .v-list-item,
+.tandoor-modern .v-chip {
+    transition-timing-function: var(--tm-ease);
+}
+
+/* ---------- lists in page content ---------- */
+
+.tandoor-modern .v-main .v-list-item {
+    min-height: 44px;
+}
+
+.tandoor-modern .v-main .v-list-item--active,
+.tandoor-modern .v-main .v-list-item--link {
+    border-radius: 10px;
+}
+
+.tandoor-modern .v-main .v-list-item__spacer {
+    width: 20px !important;
+}
+
+/* ---------- mobile ---------- */
+
+@media (max-width: 599.98px) {
+    /* recipe view is edge to edge in the classic design, give the rounded cards some air */
+    .tandoor-modern .recipe-view-page.v-container {
+        padding-inline: 8px !important;
+    }
+
+    .tandoor-modern .recipe-view-page .v-card.rounded-0 {
+        border-radius: var(--tm-radius) !important;
+    }
+
+    .tandoor-modern .v-container {
+        padding: 12px;
+    }
+
+    .tandoor-modern .v-card-title {
+        font-size: 1.05rem;
+    }
+
+    .tandoor-modern .recipe-card-image {
+        margin-inline: 4px !important;
+    }
+
+    .tandoor-modern .v-dialog:not(.v-dialog--fullscreen) > .v-overlay__content {
+        margin: 12px;
+        max-width: calc(100% - 24px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tandoor-modern *,
+    .tandoor-modern *::before,
+    .tandoor-modern *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+
+    html.tandoor-modern::view-transition-old(root),
+    html.tandoor-modern::view-transition-new(root) {
+        animation: none;
+    }
+}
+
+@media print {
+    .tandoor-modern .v-main > * {
+        animation: none;
+    }
+}

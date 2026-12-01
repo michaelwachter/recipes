@@ -3,7 +3,7 @@
 
         <router-link :to="dest" :target="linkTarget">
             <div class="position-relative">
-                <recipe-image :style="{height: props.height}" :recipe="props.recipe" rounded="lg" class="mr-3 ml-3">
+                <recipe-image :style="{height: props.height}" :recipe="props.recipe" rounded="lg" class="mr-3 ml-3 recipe-card-image">
 
                 </recipe-image>
                 <!-- fork: total time at a glance on the picture (idea from smilerz/recipes) -->
@@ -15,7 +15,7 @@
         <div class="ml-3">
             <div class="d-flex ">
                 <div class="flex-grow-1 cursor-pointer" @click="openRecipe()">
-                    <p class="font-weight-bold mt-2">{{ props.recipe.name }}</p>
+                    <p class="font-weight-bold mt-2 recipe-card-title">{{ props.recipe.name }}</p>
                     <!-- fork: the user's own rating on the card (idea from DSchreyer/recipes) -->
                     <v-rating v-if="props.recipe.rating" :model-value="Number(props.recipe.rating)" readonly half-increments density="compact"
                               size="x-small" color="amber" active-color="amber" class="recipe-card-rating"></v-rating>
