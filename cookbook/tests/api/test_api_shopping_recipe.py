@@ -127,3 +127,26 @@ def test_shopping_with_header_ingredient(u1_s1, recipe):
     u1_s1.put(reverse(SHOPPING_RECIPE_URL, args={recipe.id}))
     assert json.loads(u1_s1.get(reverse(SHOPPING_LIST_URL)).content)['count'] == 10
     assert json.loads(u1_s1.get(reverse('api:ingredient-list')).content)['count'] == 11
+
+
+def test_shopping_recipe_selected_ingredients(u1_s1, recipe):
+    """Only the explicitly selected ingredients are added (regression: passing an ingredient list caused a 500)."""
+    with scopes_disabled():
+        ingredient_ids = list(Ingredient.objects.filter(step__recipe=recipe).values_list('id', flat=True)[:3])
+    r = u1_s1.put(reverse(SHOPPING_RECIPE_URL, args={recipe.id}), {'ingredients': ingredient_ids}, content_type='application/json')
+    assert r.status_code == 200
+    with scopes_disabled():
+        assert set(ShoppingListEntry.objects.values_list('ingredient_id', flat=True)) == set(ingredient_ids)
+
+
+def test_shopping_recipe_ignores_inaccessible_ingredients(u1_s1, u2_s1, space_1, recipe):
+    """Ingredients of private recipes of other users are silently ignored."""
+    with scopes_disabled():
+        private_recipe = RecipeFactory(created_by=auth.get_user(u2_s1), space=space_1, private=True)
+        private_ingredient_ids = list(Ingredient.objects.filter(step__recipe=private_recipe).values_list('id', flat=True))
+        own_ingredient_id = Ingredient.objects.filter(step__recipe=recipe).first().id
+    r = u1_s1.put(reverse(SHOPPING_RECIPE_URL, args={recipe.id}), {'ingredients': private_ingredient_ids + [own_ingredient_id]},
+                  content_type='application/json')
+    assert r.status_code == 200
+    with scopes_disabled():
+        assert list(ShoppingListEntry.objects.values_list('ingredient_id', flat=True)) == [own_ingredient_id]

@@ -21,9 +21,10 @@ def obj_2(space_1, u1_s1, recipe_1_s1):
     return ImportLog.objects.create(type='test', created_by=auth.get_user(u1_s1), space=space_1)
 
 
+# import logs are private to the user that created them (any authenticated user may list their own logs)
 @pytest.mark.parametrize("arg", [
     ['a_u', 403],
-    ['g1_s1', 403],
+    ['g1_s1', 200],
     ['u1_s1', 200],
     ['a1_s1', 200],
 ])
@@ -40,15 +41,16 @@ def test_list_space(obj_1, obj_2, u1_s1, u1_s2, space_2):
     obj_1.save()
 
     assert json.loads(u1_s1.get(reverse(LIST_URL)).content)['count'] == 1
-    assert json.loads(u1_s2.get(reverse(LIST_URL)).content)['count'] == 1
+    # obj_1 was created by u1_s1, so other users never see it, even in the same space
+    assert json.loads(u1_s2.get(reverse(LIST_URL)).content)['count'] == 0
 
 
 @pytest.mark.parametrize("arg", [
     ['a_u', 403],
-    ['g1_s1', 403],
+    ['g1_s1', 404],
     ['u1_s1', 200],
-    ['a1_s1', 200],
-    ['g1_s2', 403],
+    ['a1_s1', 404],
+    ['g1_s2', 404],
     ['u1_s2', 404],
     ['a1_s2', 404],
 ], ids=str)

@@ -32,7 +32,7 @@ from cookbook.forms import Recipe, UserCreateForm
 from cookbook.helper.HelperFunctions import str2bool
 from cookbook.helper.permission_helper import CustomIsGuest, GroupRequiredMixin, has_group_permission, share_link_valid, switch_user_active_space, process_invite_token, \
     create_space_for_user
-from cookbook.models import ShareLink, Space
+from cookbook.models import InviteLink, ShareLink, Space
 from cookbook.templatetags.theming_tags import get_theming_values
 from cookbook.version_info import VERSION_INFO
 from recipes.settings import PLUGINS, BASE_DIR
@@ -300,7 +300,8 @@ def setup(request):
                 request, messages.ERROR,
                 _('The setup page can only be used to create the first user! \
                     If you have forgotten your superuser credentials please consult the django documentation on how to reset passwords.'))
-            return HttpResponseRedirect(reverse('account_login'))
+            # allauth runs in headless mode (no 'account_login' view), login is handled by the vue frontend
+            return HttpResponseRedirect(reverse('index'))
 
         if request.method == 'POST':
             form = UserCreateForm(request.POST)
@@ -341,6 +342,9 @@ def invite_link(request, token):
             process_invite_token(request.user, token)
             return HttpResponseRedirect(reverse('index'))
         else:
+            # only send users to signup if the invite can actually be used, otherwise signup would just be closed
+            if not InviteLink.objects.filter(uuid=token, used_by=None, valid_until__gte=timezone.now().date()).exists():
+                return HttpResponseRedirect(reverse('index'))
             request.session['signup_token'] = str(token)
             if settings.SOCIALACCOUNT_ONLY:
                 return HttpResponseRedirect(settings.SCRIPT_NAME + '/account/login/')

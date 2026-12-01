@@ -5,7 +5,7 @@ from django.contrib import auth
 from django.urls import reverse
 from django_scopes import scopes_disabled
 
-from cookbook.models import Food, Recipe, ShareLink, Unit, Keyword
+from cookbook.models import Food, Ingredient, Keyword, Recipe, ShareLink, Step, Unit
 from cookbook.tests.conftest import get_random_json_recipe, validate_recipe
 
 LIST_URL = 'api:recipe-list'
@@ -331,8 +331,14 @@ def test_private_recipe_nested_permission(u1_s1, u2_s1, space_1, space_2, recipe
         normal_ingredient_id = recipe_1_s1.steps.first().ingredients.first().id
         space2_ingredient_id = recipe_1_s2.steps.first().ingredients.first().id
 
+    # steps of another space are invisible: the foreign id is dropped by the nested serializer, so a new step is created
+    # and the foreign step must neither be modified nor linked to the recipe
     r = u1_s1.patch(reverse(DETAIL_URL, args={recipe_1_s1.id}), {'steps': [{'id': space2_step_id, 'name': 'space2_step_id', 'ingredients': []}, ]}, content_type='application/json')
-    assert r.status_code == 400
+    assert r.status_code in (200, 400)
+    with scopes_disabled():
+        space2_step = Step.objects.get(id=space2_step_id)
+        assert space2_step.name != 'space2_step_id'
+        assert not recipe_1_s1.steps.filter(id=space2_step_id).exists()
 
     r = u1_s1.patch(reverse(DETAIL_URL, args={recipe_1_s1.id}), {'steps': [{'id': private_step_id, 'name': 'private_step_id', 'ingredients': []}, ]},
                     content_type='application/json')
@@ -341,10 +347,14 @@ def test_private_recipe_nested_permission(u1_s1, u2_s1, space_1, space_2, recipe
     r = u1_s1.patch(reverse(DETAIL_URL, args={recipe_1_s1.id}), {'steps': [{'id': normal_step_id, 'name': 'normal_step_id', 'ingredients': []}, ]}, content_type='application/json')
     assert r.status_code == 200
 
+    # same for ingredients of another space: the foreign id is dropped, the foreign ingredient stays untouched and unlinked
     r = u1_s1.patch(reverse(DETAIL_URL, args={recipe_1_s1.id}),
                     {'steps': [{'id': normal_step_id, 'name': 'normal_step_id', 'ingredients': [{'id': space2_ingredient_id, 'note': 'space2_ingredient_id'}]}, ]},
                     content_type='application/json')
-    assert r.status_code == 400
+    assert r.status_code in (200, 400)
+    with scopes_disabled():
+        assert Ingredient.objects.get(id=space2_ingredient_id).note != 'space2_ingredient_id'
+        assert not Step.objects.get(id=normal_step_id).ingredients.filter(id=space2_ingredient_id).exists()
 
     r = u1_s1.patch(reverse(DETAIL_URL, args={recipe_1_s1.id}),
                     {'steps': [{'id': normal_step_id, 'name': 'normal_step_id', 'ingredients': [{'id': private_ingredient_id, 'note': 'private_ingredient_id'}]}, ]},
@@ -355,3 +365,12 @@ def test_private_recipe_nested_permission(u1_s1, u2_s1, space_1, space_2, recipe
                     {'steps': [{'id': normal_step_id, 'name': 'normal_step_id', 'ingredients': [{'id': normal_ingredient_id, 'note': 'normal_ingredient_id'}]}, ]},
                     content_type='application/json')
     assert r.status_code == 200
+
+
+def test_share_link_logged_in_other_space(u1_s2, recipe_1_s1):
+    """A logged-in user of another space can open a share link (regression: request.space=None caused a 500)."""
+    with scopes_disabled():
+        share = ShareLink.objects.create(recipe=recipe_1_s1, space=recipe_1_s1.space, created_by=recipe_1_s1.created_by)
+    assert u1_s2.get(reverse(DETAIL_URL, args=[recipe_1_s1.pk]) + f'?share={share.uuid}').status_code == 200
+    # without the share link the recipe stays invisible
+    assert u1_s2.get(reverse(DETAIL_URL, args=[recipe_1_s1.pk])).status_code == 404
