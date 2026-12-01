@@ -15,7 +15,7 @@
                                 $t('Name')
                             }}
                         </v-list-item>
-                        <v-list-item prepend-icon="fas fa-plus-circle" @click="showTime = true" v-if="!showTime && step.time == 0">{{ $t('Time') }}</v-list-item>
+                        <v-list-item prepend-icon="fas fa-plus-circle" @click="showTime = true" v-if="!showTime && step.time == 0 && !step.waitingTime">{{ $t('Time') }}</v-list-item>
                         <v-list-item prepend-icon="fas fa-plus-circle" @click="showFile = true" v-if="!showFile &&  step.file == null">{{ $t('File') }}</v-list-item>
                         <v-list-item prepend-icon="fas fa-plus-circle" @click="showVideo = true" v-if="!showVideo && !step.videoUrl">{{ $t('Video') }}</v-list-item>
                         <v-list-item prepend-icon="fas fa-plus-circle" @click="showRecipe = true" v-if="!showRecipe && step.stepRecipe == null">{{ $t('Recipe') }}</v-list-item>
@@ -44,8 +44,11 @@
             ></v-text-field>
 
             <v-row>
-                <v-col cols="12" md="6" v-if="showTime || step.time != 0">
-                    <v-number-input :label="$t('Time')" v-model="step.time" :min="0" :step="5" control-variant="split"></v-number-input>
+                <v-col cols="12" md="6" v-if="showTime || step.time != 0 || step.waitingTime">
+                    <v-number-input :label="$t('WorkingTime')" v-model="step.time" :min="0" :step="5" control-variant="split"></v-number-input>
+                </v-col>
+                <v-col cols="12" md="6" v-if="showTime || step.time != 0 || step.waitingTime">
+                    <v-number-input :label="$t('WaitingTime')" v-model="step.waitingTime" :min="0" :step="5" control-variant="split"></v-number-input>
                 </v-col>
                 <v-col cols="12" md="6" v-if="showRecipe || step.stepRecipe != null">
                     <v-model-select model="Recipe" v-model="step.stepRecipeData" :chips="false"

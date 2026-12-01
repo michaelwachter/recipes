@@ -966,6 +966,8 @@ class Step(ExportModelOperationsMixin('step'), models.Model, PermissionModelMixi
     instruction = models.TextField(blank=True)
     ingredients = models.ManyToManyField(Ingredient, blank=True)
     time = models.IntegerField(default=0, blank=True)
+    # fork: minutes the step runs on its own (baking, resting); `time` stays the active working time
+    waiting_time = models.IntegerField(default=0, blank=True)
     order = models.IntegerField(default=0)
     file = models.ForeignKey('UserFile', on_delete=models.PROTECT, null=True, blank=True)
     video_url = models.CharField(max_length=1024, default=None, blank=True, null=True)

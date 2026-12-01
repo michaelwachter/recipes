@@ -53,7 +53,7 @@ import {useRouter} from "vue-router";
 //TODO mode ideas "last year/month/cooked long ago"
 const props = defineProps(
     {
-        mode: {type: String as PropType<'recent' | 'new' | 'keyword' | 'rating' | 'random' | 'created_by'>, required: true},
+        mode: {type: String as PropType<'recent' | 'new' | 'keyword' | 'rating' | 'random' | 'created_by' | 'cooked' | 'forgotten'>, required: true},
         skeletons: {type: Number, default: 0},
     }
 )
@@ -92,6 +92,10 @@ const title = computed(() => {
                 return t('CreatedBy') + ' ' + createdByUser.value.displayName
             }
             return t('CreatedBy')
+        case 'cooked':
+            return t('RecentlyCooked')
+        case 'forgotten':
+            return t('NotCookedInAWhile')
     }
 })
 
@@ -112,6 +116,10 @@ const icon = computed(() => {
             return 'fa-solid fa-tags'
         case 'created_by':
             return 'fa-solid fa-user'
+        case 'cooked':
+            return 'fa-solid fa-utensils'
+        case 'forgotten':
+            return 'fa-solid fa-clock-rotate-left'
     }
 })
 
@@ -164,6 +172,16 @@ function loadRecipes() {
                 }
             })
             return;
+        // fork: shelves from the cook log
+        case 'cooked':
+            requestParameters.sortOrder = '-lastcooked'
+            queryParams.value = {sortOrder: '-lastcooked'}
+            break;
+        case 'forgotten':
+            requestParameters.sortOrder = 'lastcooked'
+            requestParameters.pageSize = 100
+            queryParams.value = {sortOrder: 'lastcooked'}
+            break;
         case 'created_by':
             api.apiUserList({}).then((r) => {
                 if (r.length > 0) {
@@ -195,6 +213,12 @@ function doRecipeRequest(params: ApiRecipeListRequest) {
             recipes.value = r.results.filter(r => r._new)
         } else if (props.mode == 'recent') {
             recipes.value = r.results.filter(r => r.recent != "0")
+        } else if (props.mode == 'cooked') {
+            recipes.value = r.results.filter(r => r.lastCooked != null)
+        } else if (props.mode == 'forgotten') {
+            // cooked at some point, but not in the last four weeks
+            const cutoff = DateTime.now().minus({weeks: 4})
+            recipes.value = r.results.filter(r => r.lastCooked != null && DateTime.fromJSDate(r.lastCooked) < cutoff).slice(0, 16)
         } else {
             recipes.value = r.results
         }
