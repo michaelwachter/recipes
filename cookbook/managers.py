@@ -74,6 +74,20 @@ class RecipeQuerySet(models.QuerySet):
             distinct=True,
         ))
 
+    def with_times_cooked(self, user, space):
+        """How often this household cooked a recipe.
+
+        `times_cooked` is an advertised sort key, but nothing annotated it, so
+        `?sort_order=-times_cooked` answered 500 instead of the most-cooked dishes.
+        """
+        if self._has_annotation('times_cooked'):
+            return self
+        return self.annotate(times_cooked=Count(
+            'cooklog__pk',
+            filter=Q(cooklog__created_by=user, cooklog__space=space),
+            distinct=True,
+        ))
+
     def with_last_viewed(self, user, space):
         if self._has_annotation('lastviewed'):
             return self
@@ -188,6 +202,23 @@ class RecipeQuerySet(models.QuerySet):
             qs = qs.filter(favorite__gte=int(gte))
         return qs
 
+    def by_working_time(self, gte=None, lte=None):
+        """Filter on the recipe's own working time, in minutes.
+
+        Deliberately `working_time` and not `working_time + waiting_time`: a chip that
+        says "bis 30 Minuten" answers "how long do I stand in the kitchen", and a stew
+        that simmers for two hours is still a 20-minute dish. Recipes that never had a
+        time entered drop out of a bounded filter rather than pass it by accident.
+        """
+        if gte is None and lte is None:
+            return self
+        qs = self
+        if gte is not None:
+            qs = qs.filter(working_time__gte=int(gte))
+        if lte is not None:
+            qs = qs.filter(working_time__lte=int(lte))
+        return qs
+
     def by_cooked_on(self, user, space, gte=None, lte=None):
         if not gte and not lte:
             return self
@@ -271,6 +302,9 @@ class RecipeQuerySet(models.QuerySet):
             filters += ft_filters + tg_filters
 
         if not filters:
+            # Nobody configured a search field at all: this path is the exact-match
+            # one, and a substring on ingredients would be a different promise than
+            # the one it makes for names (see the exact-match tests).
             from cookbook.models import SearchFields
             query_filter = Q()
             for f in SearchFields.objects.all().values_list('field', flat=True):
@@ -278,7 +312,7 @@ class RecipeQuerySet(models.QuerySet):
                 query_filter |= Q(**{lookup: config.string})
             return self.filter(query_filter)
 
-        query_filter = Q()
+        query_filter = self._ingredient_name_filter(config)
         for f in filters:
             query_filter |= f
 
@@ -290,8 +324,13 @@ class RecipeQuerySet(models.QuerySet):
         if has_rank:
             qs = qs.annotate(rank=Coalesce(Max(search_rank), 0.0))
         if has_fuzzy:
-            similarity = fuzzy_match.filter(pk=OuterRef('pk')).values('similarity')
-            qs = qs.annotate(similarity=Coalesce(Subquery(similarity), 0.0))
+            # `fuzzy_match` is the CASE built from the pre-computed scores, or
+            # a queryset for match sets too large to spell out.
+            if hasattr(fuzzy_match, 'values'):
+                similarity = fuzzy_match.filter(pk=OuterRef('pk')).values('similarity')
+                qs = qs.annotate(similarity=Coalesce(Subquery(similarity), 0.0))
+            else:
+                qs = qs.annotate(similarity=fuzzy_match)
 
         if has_rank and has_fuzzy:
             qs = qs.annotate(score=F('rank') + F('similarity'))
@@ -301,6 +340,73 @@ class RecipeQuerySet(models.QuerySet):
             qs = qs.annotate(score=F('similarity'))
 
         return qs
+
+    def _ingredient_name_filter(self, config):
+        """Substring match on the canonical food name of an ingredient.
+
+        Measured on the household library: 'Hähnchenbrust' sits in 291 ingredient
+        rows and the search box returned one recipe, because the stored vectors
+        hold name, description and instruction only — an ingredient is nowhere in
+        them. Widening the vectors would need a schema change plus `rebuildindex`
+        on a live library, and it would not bridge a compound anyway: Postgres
+        stems 'Hähnchen' and 'Hähnchenbrust' to different lexemes, so 'Hähnchen'
+        would still miss every 'Hähnchenbrust'. A LIKE on the food name finds both
+        from one typed word, needs no index of its own and no maintenance run, and
+        rides on the join the `foods` filter already uses.
+
+        Only added when the caller has not configured the field itself: a user who
+        put 'Ingredients' into their icontains or istartswith fields has already
+        decided how it should be matched, and their anchored search must not grow
+        a substring match behind their back.
+        """
+        field = 'steps__ingredients__food__name'
+        if any(f.startswith(field) for f in config.icontains_fields + config.istartswith_fields):
+            return Q()
+        if field in config.unaccent_fields:
+            field += '__unaccent'
+        return Q(**{f'{field}__icontains': config.string})
+
+    @staticmethod
+    def _text_field_matches(text_fields, query):
+        """Recipe ids matched through fields that carry no stored vector.
+
+        `SearchVector('keywords__name__unaccent')` on Recipe multiplies into
+        recipe x keyword (141 217 rows on the household library) and builds a
+        tsvector for each of them: 600 ms for a 629-row keyword table, and the
+        same again for ingredient names. Matching the small side first -- the
+        keyword rows, the food rows -- and then the recipes that carry them is
+        the same answer for a fraction of the cost.
+        """
+        from cookbook.models import Food, Keyword, Recipe
+
+        ids: set[int] = set()
+        leftovers = []
+        for field in text_fields:
+            if field == 'keywords__name__unaccent':
+                keywords = Keyword.objects.annotate(
+                    vector=SearchVector('name__unaccent')
+                ).filter(vector=query).values('pk')
+                ids |= set(Recipe.objects.filter(keywords__id__in=keywords).values_list('pk', flat=True))
+            elif field == 'steps__ingredients__food__name__unaccent':
+                foods = Food.objects.annotate(
+                    vector=SearchVector('name__unaccent')
+                ).filter(vector=query).values('pk')
+                ids |= set(
+                    Recipe.objects.filter(steps__ingredients__food__in=foods)
+                    .values_list('pk', flat=True)
+                    .distinct()
+                )
+            else:
+                leftovers.append(field)
+
+        if leftovers:
+            ids |= set(
+                Recipe.objects.annotate(vector=SearchVector(*leftovers))
+                .filter(vector=query)
+                .values_list('pk', flat=True)
+            )
+
+        return ids
 
     def _build_fulltext_filters(self, config):
         if not config.fulltext_fields:
@@ -337,15 +443,33 @@ class RecipeQuerySet(models.QuerySet):
             elif f in _TEXT_FIELDS:
                 text_fields.append(_TEXT_FIELDS[f])
 
-            if f in _RANK_MAP:
-                rank_terms.append(SearchRank(_RANK_MAP[f], config.search_query, cover_density=True))
+            # Only the fields that live on the recipe row are ranked. Ranking a
+            # joined field means joining it into the main query, and `Max(rank)`
+            # over that join turns the paginator's count into a DISTINCT over
+            # recipe x steps x ingredients x keywords: measured 2.5 s for a query
+            # with 25 matches, 16.7 s for one with 237, against 76 ms for the same
+            # page with no query at all. The match itself still comes from those
+            # fields (a literal id set, see below); only the tie-breaking score
+            # is given up, and `similarity` + name order the list instead.
+            rankable = f in _PRECOMPUTED and not f.startswith('steps__')
+            if f in _RANK_MAP and rankable:
+                target = _RANK_MAP[f]
+                # A stored `SearchVectorField` must be ranked by reference. A
+                # bare name string makes SearchRank wrap it in SearchVector(),
+                # which casts the tsvector back to text and re-parses it for
+                # every row -- 800 ms of `ts_rank_cd(to_tsvector(col::text))`
+                # in a query whose real work is 63 ms.
+                expression = F(target) if f in _PRECOMPUTED else SearchVector(target)
+                rank_terms.append(SearchRank(expression, config.search_query, cover_density=True))
 
-        # Text fields without stored vectors need SearchVector at query time
+        # Text fields without stored vectors need SearchVector at query time.
+        # As a `id__in=<queryset>` this was evaluated per outer row: the
+        # keyword join multiplies to 141 217 rows and cost 615 ms of the 2.4 s
+        # a `query=Bolognese` request took on the household library. The match
+        # set is at most one entry per recipe, so it is read once and spelled
+        # out -- the planner then uses the primary key and stops.
         if text_fields:
-            from cookbook.models import Recipe
-            filters.append(Q(id__in=Recipe.objects.annotate(
-                vector=SearchVector(*text_fields),
-            ).filter(vector=config.search_query)))
+            filters.append(Q(pk__in=list(self._text_field_matches(text_fields, config.search_query))))
 
         search_rank = None
         for term in rank_terms:
@@ -362,13 +486,51 @@ class RecipeQuerySet(models.QuerySet):
             trigram = TrigramSimilarity(f, config.string) if trigram is None else trigram + TrigramSimilarity(f, config.string)
 
         from cookbook.models import Recipe
-        fuzzy_match = (
+
+        # The trigram score was previously carried as a queryset: `pk__in=` of it
+        # plus a correlated `Subquery` for the annotation. Both are re-evaluated
+        # per outer row, and because the OR-set now includes an ingredient join
+        # the outer row count is the whole join (measured: 3 096 subplan loops,
+        # 3.0 s for `query=Bolognese` on 270 recipes, plus 1.4 s of JIT).
+        # Evaluating it once costs one sequential pass over the recipe table;
+        # the ids then go into the query as literals and the score as a CASE.
+        # Above a few hundred matches that literal list is the bigger problem,
+        # so the correlated form stays the fallback.
+        scores = dict(
             Recipe.objects.annotate(trigram=trigram)
             .values('pk')
             .annotate(similarity=Max('trigram'))
             .filter(similarity__gt=config.trigram_threshold)
+            .values_list('pk', 'similarity')
         )
-        return [Q(pk__in=fuzzy_match.values('pk'))], fuzzy_match
+        if not scores:
+            # Nothing is similar enough to carry a score. This used to fall into the
+            # correlated form below, which re-runs the whole text scan once per row
+            # of the ingredient join: `query=K` -- one typed letter -- measured 36 s
+            # on 277 recipes, nginx gives up at 60 s, so the search box looked dead
+            # while the keystroke was still being answered. No match means score 0,
+            # and a constant needs no subquery at all.
+            return [Q(pk__in=[])], Value(0.0)
+        # Above a few hundred matches the literal CASE is the bigger problem, so
+        # the correlated form stays the fallback.
+        if len(scores) > 500:
+            fuzzy_match = (
+                Recipe.objects.annotate(trigram=trigram)
+                .values('pk')
+                .annotate(similarity=Max('trigram'))
+                .filter(similarity__gt=config.trigram_threshold)
+            )
+            return [Q(pk__in=fuzzy_match.values('pk'))], fuzzy_match
+
+        # Case/When/Value come from the module import: re-importing them here made
+        # `Value` a local name and the empty-score branch above died on it.
+        from django.db.models import FloatField
+        match = Case(
+            *[When(pk=pk, then=Value(float(score))) for pk, score in scores.items()],
+            default=Value(0.0),
+            output_field=FloatField(),
+        )
+        return [Q(pk__in=list(scores))], match
 
     # ------------------------------------------------------------------ #
     #  Availability (makenow)
