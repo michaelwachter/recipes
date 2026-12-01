@@ -47,6 +47,9 @@ def has_group_permission(request, groups, no_cache=False):
     """
     if not request.user.is_authenticated:
         return False
+    # requests without an active space (e.g. share links, space-less users) cannot have group permissions
+    if getattr(request, 'space', None) is None:
+        return False
     groups_allowed = get_allowed_groups(groups)
 
     CACHE_KEY = f'GROUP_CACHE_{request.user.pk}_{request.space.pk}'
@@ -383,15 +386,17 @@ class CustomIsShare(permissions.BasePermission):
         return False
 
 
-def has_recipe_permission(request, recipe, allow_shared=True):
+def has_recipe_permission(request, recipe, allow_shared=True, read_only=False):
     """
     Custom permission class for recipe api endpoint
     :param request request that holds context data (especially space and share parameter)
     :param recipe to check permission for
     :param allow_shared if True, share links are allowed, default True
+    :param read_only if True, only check if the user may view the recipe (regardless of the request method)
     """
+    safe = read_only or request.method in SAFE_METHODS
     share = request.query_params.get('share', None)
-    if share and request.method in SAFE_METHODS and allow_shared:
+    if share and safe and allow_shared:
         if share_link_valid(recipe, share):
             return True
         # Invalid share link - check if user has normal access
@@ -402,7 +407,7 @@ def has_recipe_permission(request, recipe, allow_shared=True):
     if recipe.private:
         return ((recipe.created_by == request.user) or (request.user in recipe.shared.all())) and recipe.space == request.space
     else:
-        return ((has_group_permission(request, ['guest']) and request.method in SAFE_METHODS)
+        return ((has_group_permission(request, ['guest']) and safe)
                 or has_group_permission(request, ['user'])) and recipe.space == request.space
 
 

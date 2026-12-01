@@ -136,16 +136,22 @@ class WritableNestedModelSerializer(WNMS):
         return super().to_internal_value(data)
 
 class ValidateRecipeMixin:
+    """
+    Ensures that objects referencing a recipe (cook log, view log, shopping list recipe, ...) can only reference
+    recipes the requesting user is allowed to *view*. Write access to the recipe itself is not required
+    (e.g. guests may log that they cooked a recipe).
+    """
+
     def validate_recipe(self, recipe):
         if recipe is not None:
             if isinstance(recipe, dict):
                 recipe_id = recipe.get('id')
                 if recipe_id:
                     recipe_obj = Recipe.objects.filter(id=recipe_id, space=self.context['request'].space).first()
-                    if recipe_obj and not has_recipe_permission(self.context['request'], recipe_obj):
+                    if recipe_obj and not has_recipe_permission(self.context['request'], recipe_obj, read_only=True):
                         raise ValidationError('Permission Denied')
             else:
-                if not has_recipe_permission(self.context['request'], recipe):
+                if not has_recipe_permission(self.context['request'], recipe, read_only=True):
                     raise ValidationError('Permission Denied')
         return recipe
 
@@ -1632,8 +1638,9 @@ class RecipeBookEntrySerializer(serializers.ModelSerializer):
         return obj
 
     def update(self, instance, validated_data):
-        book = validated_data['book']
-        recipe = validated_data['recipe']
+        # partial updates (PATCH) may only contain one of the two fields
+        book = validated_data.get('book', instance.book)
+        recipe = validated_data.get('recipe', instance.recipe)
         if not book.get_owner() == self.context['request'].user:
             raise NotFound(detail=None, code=None)
 
