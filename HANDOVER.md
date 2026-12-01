@@ -4,6 +4,13 @@
 (auf den offenen PR-Branches, siehe unten). Stand: 1. Dezember 2026, ca. 01:40 Uhr MEZ.
 Keine Zugangsdaten in diese Datei schreiben.
 
+> **Stand 1.12.2026, ca. 09:30 MEZ:** Alle PRs (#1, #3–#15) sind in `develop` gemergt. Die Fork-Migrationen
+> 0243a–0243d werden von `0243z_fork_merge` zusammengeführt. Backend 1.414 Tests, vitest 44, Build grün.
+> **Noch nicht auf dem Server:** MeHe hat Merge + Deploy freigegeben (mit Snapshot vorher). Das Deploy wartet
+> darauf, dass MeHes Computer verbunden ist, weil LXC 107 nur über Tailscale erreichbar ist. Ablauf:
+> Snapshot von LXC 107, dann `/opt/tandoor/update.sh` auf `develop` (branches.txt anpassen), `migrate`.
+> Django ist jetzt 6.0.10, neue Python-Pakete: `bring-api`; neues npm-Paket: `cropperjs`.
+
 ## Was ist das hier?
 
 `michaelwachter/recipes` ist ein Fork von [Tandoor Recipes](https://github.com/TandoorRecipes/recipes)
