@@ -208,7 +208,7 @@ Die meisten API-Tests prüfen per `parametrize` die Rechte-Matrix aller Rollen.
 |---|---|---|
 | Backend-Testdateien | 66 | API (37), Helper/Importer (31), Views (2) |
 | Backend-Tests | 1342 | **alle grün** nach diesem PR (vorher 44 rot) |
-| Frontend-Tests | 0 | kein Vitest/Playwright vorhanden; upstream sucht dafür Mitwirkende |
+| Frontend-Tests | 24 | neu: Vitest (`cd vue3 && yarn test`), vorher gar keine |
 | TypeScript-Check | 577 Fehler | `vue-tsc --noEmit -p tsconfig.app.json`, Build läuft trotzdem (Vite prüft keine Typen) |
 
 ### 7.3 Die 44 roten Tests
@@ -238,16 +238,17 @@ Für 1 und 3 gibt es zusätzlich neue Regressionstests. Diese Fixes sind gute Ka
 
 ### 7.4 Was als Nächstes kommt (Test-PR)
 
-* Frontend-Testsetup mit **Vitest** + `@vue/test-utils` (jsdom ist schon installiert) und erste Tests für
-  Utils (`number_utils`, `date_utils`, `step_utils`) und Stores.
+* Erledigt: Frontend-Testsetup mit **Vitest** + `@vue/test-utils` (`vue3/vitest.config.ts`, Tests in
+  `src/**/__tests__/*.spec.ts`) und erste Tests für `number_utils`, `model_utils`, `date_utils`, `logic_utils`.
+  Befehle: `yarn test`, `yarn test:watch`, `yarn test:coverage`, `yarn type-check`.
+* Als Nächstes: Tests für Stores (vor allem die Offline-Sync-Queue im `ShoppingStore`) und wichtige Komponenten.
 * Optional ein Smoke-Test mit Playwright (Login → Rezept öffnen → auf Einkaufsliste).
-* CI im Fork aktivieren (siehe 8.), damit Tests bei jedem PR laufen.
 
 ## 8. CI
 
 Alle Workflows in `.github/workflows/` haben `if: github.repository_owner == 'TandoorRecipes'` und laufen im
-Fork daher **nicht**. Vorschlag: eigener schlanker Workflow für den Fork (Backend-Tests mit Postgres-Service,
-`yarn build`, später Vitest), ohne Docker-Push und Discord-Benachrichtigungen.
+Fork daher **nicht**. Deshalb gibt es `.github/workflows/fork-ci.yml`: Backend-Tests mit Postgres-16-Service,
+Vitest und `yarn build` bei jedem PR und Push auf `develop`, ohne Docker-Push und Benachrichtigungen.
 
 ## 9. Abhängigkeiten (Stand 1.12.2026)
 

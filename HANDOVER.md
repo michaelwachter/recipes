@@ -16,13 +16,14 @@ Falls die Arbeit abbricht: hier steht, wo es weitergeht.
 - [x] Frontend: `cd vue3 && yarn install --frozen-lockfile && yarn build` läuft (≈4 s, Vite 8)
 - [x] Backend-Testlauf: 44 rot → analysiert, 8 echte Bugs gefixt, veraltete Tests angepasst, 1342 grün (Commit 008ee95)
 - [x] docs/fork/uebersicht.md geschrieben
-- [ ] PR #2 (Doku + Bugfixes) öffnen, MeHe Überblick zeigen
-- [ ] Tests: Vitest-Setup + erste Frontend-Tests, Fork-CI-Workflow
+- [x] PR #2 (Doku + Bugfixes) geöffnet: https://github.com/michaelwachter/recipes/pull/2 , MeHe informiert (wartet auf Feedback zur Reihenfolge §10)
+- [x] Vitest-Setup + 24 Frontend-Tests (`cd vue3 && yarn test`), `.github/workflows/fork-ci.yml` (auf PR #2 Branch)
+- [ ] Weitere Frontend-Tests (Stores, Komponenten), evtl. Playwright-Smoke-Test
 - [ ] Updates: erst kleine (Python+npm), dann Django 6 / treebeard 7 einzeln; Vuetify 4 erst nach Modern-Design
 
 ## Erkenntnisse bisher
 - Upstream-CI (`.github/workflows/ci.yml`) läuft nur wenn `repository_owner == 'TandoorRecipes'` → im Fork läuft KEINE CI.
-- Keine Frontend-Tests vorhanden (kein vitest), `vue-tsc` meldet 577 Typfehler (Stand develop b6f8e58).
+- Frontend-Tests: jetzt Vitest (vorher keine), `vue-tsc` meldet 577 Typfehler (Stand develop b6f8e58).
 - vue3 enthält sowohl `yarn.lock` als auch `package-lock.json`; CI/Docker nutzen yarn.
 - Tests laufen mit: `TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/recipes_test pytest -o addopts="" -n 8`
 
