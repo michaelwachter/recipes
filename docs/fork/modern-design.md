@@ -14,7 +14,7 @@ Gespeichert wird im Browser (`localStorage`, Device-Settings), es gibt **keine D
 | `vue3/src/utils/modern_design.ts` | Schaltet das Design an/aus: setzt die Klasse, tauscht Farben der Vuetify-Themes `light`/`dark` (Namen bleiben gleich, damit bestehende `.v-theme--dark`-Regeln greifen), legt einige Komponenten-Defaults darüber (Eingabefelder `outlined`, `comfortable`, abgerundet) und stellt beim Ausschalten alles wieder her. Dazu Seitenübergänge (View Transitions API) und Browser-Integration (`theme-color`, `viewport-fit`). |
 | `vue3/src/stores/UserPreferenceStore.ts` | Neue Device-Einstellung `general_modernDesign` (Standard `false`), `updateTheme()` ruft das Modul auf. |
 | `vue3/src/components/settings/CosmeticSettings.vue` | Schalter (wirkt sofort, ohne Speichern-Knopf). |
-| `vue3/src/apps/tandoor/Tandoor.vue` | Nur bei aktivem Design: Top-Bar `compact` (48 px), Beschriftungen in der unteren Navigation, Klassen als CSS-Anker. |
+| `vue3/src/apps/tandoor/Tandoor.vue` | Nur bei aktivem Design: Top-Bar `compact` (48 px), Klassen als CSS-Anker. Untere Navigation: `aria-label` für Screenreader (in beiden Designs). |
 | kleine Anker | `recipe-card-image`/`recipe-card-title` (RecipeCard), `recipe-view-page` (RecipeViewPage), 2 Rezepte pro Reihe auf dem Handy (`homePageCols(…, compact)`). |
 
 Weitere Design-Arbeit gehört in `modern_design.css`. Neue Funktionen müssen in beiden Designs funktionieren;
@@ -27,7 +27,7 @@ wer eine Komponente gezielt im Modern-Design anpassen will, gibt ihr eine Klasse
 - **Flächen:** warmes Hellgrau als Grund, Karten mit feiner Linie, 16 px Rundung und weichem Schatten,
   Menüs und Dialoge abgerundet, Scrim mit leichter Unschärfe. Dunkelmodus mit eigener, wärmerer Palette.
 - **Glas-Leisten:** Top-Bar halbtransparent mit Unschärfe (die Navigationsfarbe aus den Einstellungen gilt nur im klassischen Design).
-  Untere Navigation schwebt als abgerundete Leiste mit Beschriftung und Pill-Markierung.
+  Untere Navigation: schmale, zentrierte Pill-Leiste (max. 300 px) nur mit Icons, deckend statt Glas, aktiver Bereich als farbige Pill.
 - **Bewegung:** Seitenwechsel mit kurzem Überblenden (View Transitions API), neue Seiten gleiten 8 px herein,
   Rezeptbilder zoomen bei Hover leicht, Tippen gibt ein kurzes Feedback. Alles aus bei „Bewegung reduzieren“.
 - **Mobil:** zwei Rezeptkarten pro Reihe auf der Startseite, Rezeptansicht mit 8 px Rand statt randlos, schmalere Container-Ränder.
