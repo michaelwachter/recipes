@@ -90,24 +90,20 @@
         </v-navigation-drawer>
 
         <v-bottom-navigation grow v-if="useUserPreferenceStore().isAuthenticated && !lgAndUp && !useUserPreferenceStore().isPrintMode">
-            <v-btn value="recent" :to="{ name: 'StartPage', params: {} }">
+            <v-btn value="recent" :to="{ name: 'StartPage', params: {} }" :aria-label="$t('Recipes')">
                 <v-icon icon="fa-fw fas fa-book "/>
-                <span class="tm-nav-label" v-if="modernDesign">{{ $t('Recipes') }}</span>
             </v-btn>
 
-            <v-btn value="favorites" to="/mealplan" v-if="isNavigationItemVisible('MealPlanPage')">
+            <v-btn value="favorites" to="/mealplan" :aria-label="$t('Meal_Plan')" v-if="isNavigationItemVisible('MealPlanPage')">
                 <v-icon icon="fa-fw fas fa-calendar-alt"></v-icon>
-                <span class="tm-nav-label" v-if="modernDesign">{{ $t('Meal_Plan') }}</span>
             </v-btn>
 
-            <v-btn value="nearby" to="/shopping" v-if="isNavigationItemVisible('ShoppingListPage')">
+            <v-btn value="nearby" to="/shopping" :aria-label="$t('Shopping_list')" v-if="isNavigationItemVisible('ShoppingListPage')">
                 <v-icon icon="fa-fw fas fa-shopping-cart"></v-icon>
-                <span class="tm-nav-label" v-if="modernDesign">{{ $t('Shopping_list') }}</span>
             </v-btn>
 
-            <v-btn value="nearby">
+            <v-btn value="nearby" :aria-label="$t('More')">
                 <v-icon icon="fa-fw fas fa-bars"></v-icon>
-                <span class="tm-nav-label" v-if="modernDesign">{{ $t('More') }}</span>
                 <v-bottom-sheet activator="parent" close-on-content-click>
                     <v-list nav>
                         <menu-user-info></menu-user-info>

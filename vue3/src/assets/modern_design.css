@@ -236,72 +236,61 @@ html.tandoor-modern, html.tandoor-modern body {
     font-weight: 600;
 }
 
-/* ---------- bottom navigation (mobile): floating glass bar ---------- */
+/* ---------- bottom navigation (mobile): floating icon bar ---------- */
 
+/* compact pill, centred, icons only */
 .tandoor-modern .v-bottom-navigation {
-    left: 12px !important;
-    width: calc(100% - 24px) !important;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-    border-radius: 22px;
-    background: var(--tm-glass) !important;
-    backdrop-filter: saturate(1.6) blur(16px);
-    -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    --tm-nav-width: min(calc(100% - 32px), 300px);
+    width: var(--tm-nav-width) !important;
+    left: calc((100% - var(--tm-nav-width)) / 2) !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    height: 56px !important;
+    padding: 6px;
+    border-radius: 999px;
+    /* solid instead of glass: page text shining through behind the icons looks busy */
+    background: rgb(var(--v-theme-surface)) !important;
     border: 1px solid var(--tm-hairline);
-    box-shadow: 0 10px 30px -14px rgba(0, 0, 0, .45) !important;
-    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 12px 32px -12px rgba(0, 0, 0, .4) !important;
 }
 
-.tandoor-modern .v-bottom-navigation .v-btn {
-    flex-direction: column;
-    font-size: .7rem;
-    font-weight: 500;
-    color: rgba(var(--v-theme-on-surface), .65);
-    border-radius: 0;
+.tandoor-modern .v-bottom-navigation .v-bottom-navigation__content {
+    gap: 4px;
 }
 
-.tandoor-modern .v-bottom-navigation .v-btn .v-btn__overlay {
+.tandoor-modern .v-bottom-navigation .v-btn.v-btn {
+    height: 44px !important;
+    min-width: 0 !important;
+    border-radius: 999px;
+    color: rgba(var(--v-theme-on-surface), .55);
+    transition: background-color .25s var(--tm-ease), color .25s var(--tm-ease), transform .15s var(--tm-ease);
+}
+
+.tandoor-modern .v-bottom-navigation .v-btn .v-btn__overlay,
+.tandoor-modern .v-bottom-navigation .v-btn .v-btn__underlay {
     display: none;
 }
 
-.tandoor-modern .v-bottom-navigation .v-btn .v-btn__content {
-    flex-direction: column;
-    gap: 2px;
-}
-
 .tandoor-modern .v-bottom-navigation .v-btn .v-icon {
-    width: 52px;
-    height: 28px;
-    border-radius: 99px;
-    font-size: 1.05rem;
-    transition: background-color .25s var(--tm-ease), transform .25s var(--tm-ease);
+    font-size: 1.25rem;
 }
 
-.tandoor-modern .v-bottom-navigation .v-btn--active {
-    color: rgb(var(--v-theme-on-surface));
-    font-weight: 650;
-}
-
-.tandoor-modern .v-bottom-navigation .v-btn--active .v-icon {
-    background: rgba(var(--v-theme-primary), .18);
+.tandoor-modern .v-bottom-navigation .v-btn.v-btn--active {
+    background: rgba(var(--v-theme-primary), .14);
     color: rgb(var(--v-theme-primary));
 }
 
-.tandoor-modern .v-bottom-navigation .v-btn:active .v-icon {
+.tandoor-modern .v-bottom-navigation .v-btn.v-btn--active .v-icon {
+    color: rgb(var(--v-theme-primary));
+    opacity: 1;
+}
+
+.tandoor-modern .v-bottom-navigation .v-btn:active {
     transform: scale(.92);
 }
 
 /* keep content clear of the floating bottom bar */
 .tandoor-modern .v-main {
     padding-bottom: calc(var(--v-layout-bottom, 0px) + 20px + env(safe-area-inset-bottom, 0px)) !important;
-}
-
-.tm-nav-label {
-    display: none;
-}
-
-.tandoor-modern .tm-nav-label {
-    display: block;
-    line-height: 1;
 }
 
 /* ---------- inputs ---------- */
