@@ -143,6 +143,12 @@
             </v-card>
         </template>
 
+        <!-- fork: cook mode, full screen step by step -->
+        <v-btn v-if="recipe.steps.length > 0 && !useUserPreferenceStore().isPrintMode" class="mt-1 d-print-none" block size="large" color="primary"
+               prepend-icon="fa-solid fa-utensils" @click="cookMode = true">{{ $t('CookMode') }}
+        </v-btn>
+        <cook-mode-dialog v-if="recipe.steps.length > 0" v-model="cookMode" :recipe="recipe" :servings="servings" :ingredient-factor="ingredientFactor"></cook-mode-dialog>
+
         <v-card class="mt-1"
                 v-if="recipe.showIngredientOverview && !useUserPreferenceStore().isPrintMode">
             <steps-overview :steps="recipe.steps" :ingredient-factor="ingredientFactor" @scale="(factor: number) => {servings = recipe.servings * factor}"></steps-overview>
@@ -225,6 +231,7 @@ import {useFileApi} from "@/composables/useFileApi.ts";
 import PrivateRecipeBadge from "@/components/display/PrivateRecipeBadge.vue";
 import ModelSelect from "@/components/inputs/ModelSelect.vue";
 import RecipeScalingDialog from "@/components/dialogs/RecipeScalingDialog.vue";
+import CookModeDialog from "@/components/dialogs/CookModeDialog.vue";
 import {useDurationDisplay} from "@/composables/useDurationDisplay.ts";
 
 const displayDuration = useDurationDisplay()
@@ -234,6 +241,7 @@ const {request, release} = useWakeLock()
 const {doAiImport, fileApiLoading} = useFileApi()
 
 const loading = ref(false)
+const cookMode = ref(false)
 const recipe = defineModel<Recipe>({required: true})
 
 /**
